@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import {EventEmitter} from 'node:events';
 import * as path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import type {CoverageInstrumenter} from 'collect-v8-coverage';
@@ -37,8 +38,11 @@ const mockStopInstrumenting: jest.MockedFunction<
   CoverageInstrumenter['stopInstrumenting']
 > = jest.fn();
 
+const mockSession = new EventEmitter();
+
 jest.mock('collect-v8-coverage', () => ({
   CoverageInstrumenter: jest.fn().mockImplementation(() => ({
+    session: mockSession,
     startInstrumenting: mockStartInstrumenting,
     stopInstrumenting: mockStopInstrumenting,
   })),
@@ -132,6 +136,48 @@ describe('V8CoverageCollector', () => {
     expect(result).toHaveLength(1);
     expect(result[0].result.url).toBe(insidePath);
     expect(result[0].codeTransformResult).toBe(inside);
+  });
+
+  test('getResult() leaves out a sibling directory that shares the rootDir prefix', async () => {
+    const siblingPath = path.resolve('/root-sibling', 'a.js');
+    mockStopInstrumenting.mockResolvedValue([
+      {functions: [], scriptId: '1', url: pathToFileURL(siblingPath).href},
+    ]);
+
+    const {cache, entries} = makeTransformCache();
+    entries.set(siblingPath, transform('a'));
+    const collector = new V8CoverageCollector(v8Options, config, cache);
+    await collector.start();
+    await collector.stop();
+
+    expect(collector.getResult()).toEqual([]);
+  });
+
+  test('getResult() leaves out scripts loaded outside the sandbox before collection', async () => {
+    mockStartInstrumenting.mockImplementation(async () => {
+      for (const [scriptId, isDefault] of [
+        ['1', true],
+        ['2', false],
+      ]) {
+        mockSession.emit('Debugger.scriptParsed', {
+          params: {executionContextAuxData: {isDefault}, scriptId},
+        });
+      }
+    });
+    mockStopInstrumenting.mockResolvedValue([
+      {functions: [], scriptId: '1', url: insideUrl},
+      {functions: [], scriptId: '2', url: insideUrl},
+    ]);
+
+    const {cache, entries} = makeTransformCache();
+    entries.set(insidePath, transform('a'));
+    const collector = new V8CoverageCollector(v8Options, config, cache);
+    await collector.start();
+    await collector.stop();
+
+    expect(collector.getResult().map(({result}) => result.scriptId)).toEqual([
+      '2',
+    ]);
   });
 
   test('snapshotTransforms() preserves entries across a TransformCache reset', async () => {

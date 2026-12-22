@@ -5,6 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import type {Debugger, InspectorNotification, Session} from 'node:inspector';
+import * as path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {CoverageInstrumenter, type V8Coverage} from 'collect-v8-coverage';
 import type {V8CoverageResult} from '@jest/test-result';
@@ -16,11 +18,26 @@ import {
 import type {Config} from '@jest/types';
 import type {TransformCache} from './TransformCache';
 
+// `collect-v8-coverage` leaves its session out of its types.
+type InstrumenterWithSession = CoverageInstrumenter & {
+  readonly session: Session;
+};
+
+function isInsideDirectory(directory: string, filename: string): boolean {
+  const relativePath = path.relative(directory, filename);
+  return (
+    relativePath !== '..' &&
+    !relativePath.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relativePath)
+  );
+}
+
 export class V8CoverageCollector {
   private readonly coverageOptions: ShouldInstrumentOptions;
   private readonly config: Config.ProjectConfig;
   private readonly transformCache: TransformCache;
   private instrumenter: CoverageInstrumenter | undefined;
+  private readonly outerScriptIds = new Set<string>();
   private result: V8Coverage | undefined;
   private sources: Map<string, TransformResult> | undefined;
 
@@ -37,7 +54,24 @@ export class V8CoverageCollector {
   async start(): Promise<void> {
     this.instrumenter = new CoverageInstrumenter();
     this.sources = new Map();
+    this.outerScriptIds.clear();
+
+    const {session} = this.instrumenter as InstrumenterWithSession;
+    const recordOuterScript = ({
+      params,
+    }: InspectorNotification<Debugger.ScriptParsedEventDataType>) => {
+      const contextData = params.executionContextAuxData as
+        {isDefault?: boolean} | undefined;
+      if (contextData?.isDefault) {
+        this.outerScriptIds.add(params.scriptId);
+      }
+    };
+
+    // Enabling the debugger announces every script that is already loaded. The
+    // ones in the default context belong to Jest, e.g. a custom environment.
+    session.on('Debugger.scriptParsed', recordOuterScript);
     await this.instrumenter.startInstrumenting();
+    session.off('Debugger.scriptParsed', recordOuterScript);
   }
 
   async stop(): Promise<void> {
@@ -74,13 +108,17 @@ export class V8CoverageCollector {
     const sources = this.sources;
     const loadedFilenames = [...sources.keys()];
     return this.result
-      .filter(res => res.url.startsWith('file://'))
+      .filter(
+        res =>
+          res.url.startsWith('file://') &&
+          !this.outerScriptIds.has(res.scriptId),
+      )
       .map(res => ({...res, url: fileURLToPath(res.url)}))
       .filter(
         res =>
-          // TODO: will this work on windows? It might be better if `shouldInstrument` deals with it anyways
-          res.url.startsWith(
+          isInsideDirectory(
             this.coverageOptions.globalRootDir ?? this.config.rootDir,
+            res.url,
           ) &&
           shouldInstrument(
             res.url,

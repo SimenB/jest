@@ -118,3 +118,14 @@ test('vm script coverage generator', () => {
   expect(exitCode).toBe(0);
   expect(stdout).toMatchSnapshot();
 });
+
+test('leaves out code that the test environment runs outside the sandbox', () => {
+  const {stdout, exitCode} = runJest(
+    path.join(DIR, 'used-by-test-environment'),
+    ['--coverage', '--coverage-provider', 'v8', '--no-cache'],
+    {stripAnsi: true},
+  );
+
+  expect(exitCode).toBe(0);
+  expect(stdout).toMatchSnapshot();
+});
