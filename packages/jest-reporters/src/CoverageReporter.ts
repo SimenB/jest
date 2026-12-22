@@ -319,20 +319,18 @@ export default class CoverageReporter extends BaseReporter {
             return agg;
           }
 
-          // Preserve trailing slash, but not required if root dir
-          // See https://github.com/jestjs/jest/issues/12703
-          const resolvedThresholdGroup = path.resolve(thresholdGroup);
-          const suffix =
-            (thresholdGroup.endsWith(path.sep) ||
-              (process.platform === 'win32' && thresholdGroup.endsWith('/'))) &&
-            !resolvedThresholdGroup.endsWith(path.sep)
-              ? path.sep
-              : '';
-          const absoluteThresholdGroup = `${resolvedThresholdGroup}${suffix}`;
+          const absoluteThresholdGroup = path.resolve(thresholdGroup);
+          // Only a root directory already ends with a separator
+          const directoryPrefix = absoluteThresholdGroup.endsWith(path.sep)
+            ? absoluteThresholdGroup
+            : `${absoluteThresholdGroup}${path.sep}`;
 
           // The threshold group might be a path:
 
-          if (file.indexOf(absoluteThresholdGroup) === 0) {
+          if (
+            file === absoluteThresholdGroup ||
+            file.startsWith(directoryPrefix)
+          ) {
             groupTypeByThresholdGroup[thresholdGroup] =
               THRESHOLD_GROUP_TYPES.PATH;
             agg.push([file, thresholdGroup]);
