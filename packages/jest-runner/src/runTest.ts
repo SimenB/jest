@@ -224,18 +224,37 @@ async function runTestInternal(
 
   const start = Date.now();
 
-  const setupFilesStart = Date.now();
-  for (const path of projectConfig.setupFiles) {
-    const esm = runtime.unstable_shouldLoadAsEsm(path);
+  // if we don't have `getVmContext` on the env skip coverage
+  const collectV8Coverage =
+    globalConfig.collectCoverage &&
+    globalConfig.coverageProvider === 'v8' &&
+    typeof environment.getVmContext === 'function';
 
-    if (esm) {
-      await runtime.unstable_importModule(path);
-    } else {
-      const setupFile = runtime.requireModule(path);
-      if (typeof setupFile === 'function') {
-        await setupFile();
+  // Modules loaded by `setupFiles` stay in the registry, and V8 only reports
+  // calls made after collection starts.
+  if (collectV8Coverage) {
+    await runtime.collectV8Coverage();
+  }
+
+  const setupFilesStart = Date.now();
+  try {
+    for (const path of projectConfig.setupFiles) {
+      const esm = runtime.unstable_shouldLoadAsEsm(path);
+
+      if (esm) {
+        await runtime.unstable_importModule(path);
+      } else {
+        const setupFile = runtime.requireModule(path);
+        if (typeof setupFile === 'function') {
+          await setupFile();
+        }
       }
     }
+  } catch (error) {
+    if (collectV8Coverage) {
+      await runtime.stopCollectingV8Coverage();
+    }
+    throw error;
   }
   const setupFilesEnd = Date.now();
 
@@ -268,24 +287,14 @@ async function runTestInternal(
     };
   }
 
-  // if we don't have `getVmContext` on the env skip coverage
-  const collectV8Coverage =
-    globalConfig.collectCoverage &&
-    globalConfig.coverageProvider === 'v8' &&
-    typeof environment.getVmContext === 'function';
-
   // Node's error-message stack size is limited at 10, but it's pretty useful
   // to see more than that when a test fails.
   Error.stackTraceLimit = 100;
   try {
-    await environment.setup();
-
     let result: TestResult;
 
     try {
-      if (collectV8Coverage) {
-        await runtime.collectV8Coverage();
-      }
+      await environment.setup();
       result = await testFramework(
         globalConfig,
         projectConfig,
