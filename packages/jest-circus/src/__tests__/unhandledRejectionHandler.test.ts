@@ -7,7 +7,14 @@
 
 import type {Circus} from '@jest/types';
 import type Runtime from 'jest-runtime';
-import {getState, resetState} from '../state';
+import {describe as circusDescribe, test as circusTest} from '../index';
+import run from '../run';
+import {
+  addEventHandler,
+  getState,
+  removeEventHandler,
+  resetState,
+} from '../state';
 import {unhandledRejectionHandler} from '../unhandledRejectionHandler';
 import {makeTest} from '../utils';
 
@@ -121,4 +128,45 @@ test('drains global unhandled rejections before the run result is created', asyn
   expect(state.unhandledErrors).toEqual([error]);
   expect(state.unhandledRejectionErrorByPromise.size).toBe(0);
   expect(state.unhandledRejectionErrorByPromiseTarget.has(promise)).toBe(false);
+});
+
+test('reports where a test is defined when it rejects without a stack after its describe', async () => {
+  resetState();
+  const runtime = {
+    enterTestCode: jest.fn(),
+    leaveTestCode: jest.fn(),
+  } as unknown as Runtime;
+  const handler = unhandledRejectionHandler(runtime, false);
+  addEventHandler(handler);
+
+  let rejectingTest!: Circus.TestEntry;
+  circusDescribe('outer', () => {
+    circusDescribe('inner', () => {
+      circusTest('rejects late', () => {
+        rejectingTest = getState().currentlyRunningTest!;
+      });
+    });
+    circusTest('later test', () => {
+      rejectingTest.unhandledRejectionErrorByPromise.set(
+        Promise.resolve(),
+        'no stack',
+      );
+    });
+  });
+
+  try {
+    const {testResults} = await run();
+
+    expect(testResults[0].errorsDetailed).toEqual([
+      expect.objectContaining({
+        cause: expect.objectContaining({
+          stack: expect.stringContaining('unhandledRejectionHandler.test.ts'),
+        }),
+        message: 'thrown: "no stack"',
+      }),
+    ]);
+  } finally {
+    removeEventHandler(handler);
+    resetState();
+  }
 });

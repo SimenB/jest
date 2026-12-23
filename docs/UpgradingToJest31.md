@@ -28,6 +28,10 @@ Upgrading from an older version? You can see the upgrade guide from v29 to v30 [
 
 `column` is 1-indexed with every test runner. With `jest-jasmine2` it was 0-indexed in Jest 30.
 
+### Test and hook functions in `handleTestEvent`
+
+`jest-circus` releases the functions of a `describe` block's tests and hooks when the block finishes, so variables they use can be garbage collected before the test file ends. A custom environment that reads `test.fn` or `hook.fn` in a later event, such as `run_finish`, gets `undefined`. Read it in an earlier event, such as `test_start` or `hook_start`.
+
 ### `coverageMap` in custom reporters
 
 With `--coverage`, Jest builds the coverage map before it calls any reporter's `onRunComplete`. A custom reporter can read `results.coverageMap` there, whatever its position in `reporters`. Since Jest 28 the map was `undefined` for reporters listed before the built-in coverage reporter, which was every custom reporter.

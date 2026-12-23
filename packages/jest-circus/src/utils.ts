@@ -202,6 +202,7 @@ export const callAsyncCircusFn = (
   let completed = false;
 
   const {fn, asyncError} = testOrHook;
+  invariant(fn, 'Tests and hooks should have a function when they are called');
   const doneCallback = takesDoneCallback(fn);
 
   return new Promise<void>((resolve, reject) => {
