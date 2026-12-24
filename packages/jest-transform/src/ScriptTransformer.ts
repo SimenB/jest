@@ -818,23 +818,38 @@ class ScriptTransformer {
     };
     let transforming = false;
     const {applyInteropRequireDefault, ...transformOptions} = options;
+    const transform = (
+      code: string,
+      filename: string,
+      reducedOptions: ReducedTransformOptions,
+    ) => {
+      try {
+        transforming = true;
+        return this.transformSource(filename, code, reducedOptions).code;
+      } finally {
+        transforming = false;
+      }
+    };
+    // Don't transform any dependency required by the transformer itself
+    const shouldTransform = (filename: string) =>
+      !transforming && this.shouldTransform(filename);
     const revertHook = addTransformHook({
-      extensions: this._config.moduleFileExtensions
-        .filter(ext => ext !== 'mjs')
-        .map(ext => `.${ext}`),
-      // Don't transform any dependency required by the transformer itself
-      shouldTransform: filename =>
-        !transforming && this.shouldTransform(filename),
-      transform: (code, filename) => {
-        try {
-          transforming = true;
-          return (
-            this.transformSource(filename, code, transformOptions).code || code
-          );
-        } finally {
-          transforming = false;
-        }
-      },
+      extensions: this._config.moduleFileExtensions.map(ext => `.${ext}`),
+      shouldTransform,
+      // Load hooks are synchronous, so an async-only transformer cannot run.
+      shouldTransformESModule: filename =>
+        shouldTransform(filename) &&
+        this._getTransformer(filename)?.transformer.process !== undefined,
+      transform: (code, filename) =>
+        transform(code, filename, transformOptions) || code,
+      transformESModule: (code, filename) =>
+        transform(stripShebang(code), filename, {
+          instrument: transformOptions.instrument,
+          supportsDynamicImport: true,
+          supportsExportNamespaceFrom: true,
+          supportsStaticESM: true,
+          supportsTopLevelAwait: true,
+        }),
     });
     try {
       const module: ModuleType = await requireOrImportModule(

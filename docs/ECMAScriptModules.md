@@ -60,6 +60,15 @@ Packages resolve through the [`require` and `module-sync` conditions](https://no
 
 On Node versions older than v24.9, `require()` of an ESM file still throws `ERR_REQUIRE_ESM`.
 
+## ES modules in `globalSetup`, runners and test environments
+
+Node, not Jest's module system, loads [`globalSetup`](Configuration.md#globalsetup-string), [`globalTeardown`](Configuration.md#globalteardown-string), [runners](Configuration.md#runner-string) and [test environments](Configuration.md#testenvironment-string). When these files are ES modules, or import some, Jest adds two things while they load:
+
+- A relative import that Node cannot find is tried again with each of the [`moduleFileExtensions`](Configuration.md#modulefileextensions-arraystring), so `import './helper'` finds `helper.js`. Directory imports are not supported.
+- An imported ES module that Node cannot load by itself, such as a `.tsx` file or TypeScript with an `enum`, goes through your [transformer](Configuration.md#transform-objectstring-pathtotransformer--pathtotransformer-object), unless [`transformIgnorePatterns`](Configuration.md#transformignorepatterns-arraystring) excludes it. The transformer must be synchronous and emit ESM. Files that Node can load are not transformed.
+
+For runners and test environments, an `import()` that runs after the file has loaded gets neither.
+
 ## Divergences from Node
 
 Jest's module system diverges from Node's in a few places:

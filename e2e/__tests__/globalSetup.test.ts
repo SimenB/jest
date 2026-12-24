@@ -221,3 +221,78 @@ test('CommonJS imported by an ESM globalSetup is transformed', () => {
   expect(stdout).toContain('setup.mjs transformed');
   expect(exitCode).toBe(0);
 });
+
+describe('ES modules imported by an ESM globalSetup', () => {
+  const fixture = path.resolve(__dirname, '../global-setup-esm-imports');
+  const defaultConfig = {rootDir: fixture, testEnvironment: 'node'};
+
+  test('are resolved without extension, and transformed when Node cannot load them', () => {
+    const {exitCode, stdout} = runJest(fixture, ['--no-cache']);
+
+    expect(stdout).toContain('helper: original');
+    expect(stdout).toContain('component: transformed as ESM');
+    expect(stdout).toContain('side effect: red');
+    expect(exitCode).toBe(0);
+  });
+
+  test('keep loading TypeScript that the default transform cannot parse', () => {
+    const {exitCode, stdout} = runJest(fixture, [
+      '--no-cache',
+      `--config=${JSON.stringify({
+        ...defaultConfig,
+        globalSetup: '<rootDir>/setupTyped.mjs',
+      })}`,
+    ]);
+
+    expect(stdout).toContain('helper: typed');
+    expect(exitCode).toBe(0);
+  });
+
+  test('report the errors of both Node and the transformer', () => {
+    const {exitCode, stderr} = runJest(fixture, [
+      '--no-cache',
+      `--config=${JSON.stringify({
+        ...defaultConfig,
+        globalSetup: '<rootDir>/setupSideEffect.mjs',
+      })}`,
+    ]);
+
+    expect(stderr).toContain(
+      'TypeScript enum is not supported in strip-only mode',
+    );
+    expect(stderr).toContain("Unexpected reserved word 'enum'");
+    expect(exitCode).toBe(1);
+  });
+
+  test('are not transformed when they match `transformIgnorePatterns`', () => {
+    const {exitCode, stderr} = runJest(fixture, [
+      '--no-cache',
+      `--config=${JSON.stringify({
+        ...defaultConfig,
+        globalSetup: '<rootDir>/setupComponent.mjs',
+        transform: {'\\.tsx$': '<rootDir>/transformer.cjs'},
+        transformIgnorePatterns: ['component'],
+      })}`,
+    ]);
+
+    expect(stderr).toContain('Unknown file extension ".tsx"');
+    expect(exitCode).toBe(1);
+  });
+
+  test.each(['asyncTransformer', 'commonjsTransformer'])(
+    "report Node's error when %s cannot emit ESM",
+    transformer => {
+      const {exitCode, stderr} = runJest(fixture, [
+        '--no-cache',
+        `--config=${JSON.stringify({
+          ...defaultConfig,
+          globalSetup: '<rootDir>/setupComponent.mjs',
+          transform: {'\\.tsx$': `<rootDir>/${transformer}.cjs`},
+        })}`,
+      ]);
+
+      expect(stderr).toContain('Unknown file extension ".tsx"');
+      expect(exitCode).toBe(1);
+    },
+  );
+});

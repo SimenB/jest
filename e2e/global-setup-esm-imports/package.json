@@ -1,0 +1,10 @@
+{
+  "type": "module",
+  "jest": {
+    "globalSetup": "<rootDir>/setup.mjs",
+    "testEnvironment": "node",
+    "transform": {
+      "\\.[jt]sx?$": "<rootDir>/transformer.cjs"
+    }
+  }
+}
