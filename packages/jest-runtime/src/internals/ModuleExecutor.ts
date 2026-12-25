@@ -122,13 +122,9 @@ export class ModuleExecutor {
     try {
       module.children = [];
 
-      Object.defineProperty(module, 'parent', {
-        enumerable: true,
-        get() {
-          const key = from || '';
-          return moduleRegistry.get(key) || null;
-        },
-      });
+      // V8 can keep a getter defined here alive through the type feedback of
+      // `createInitialModule`, and the environment with it.
+      module.parent = (moduleRegistry.get(from || '') as Module) || null;
       const modulePaths = this.resolution.getModulePaths(module.path);
       const globalPaths = this.resolution.getGlobalPaths(moduleName);
       module.paths = [...modulePaths, ...globalPaths];
