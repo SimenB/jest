@@ -37,6 +37,7 @@ import type {Config} from '@jest/types';
 import {formatExecError, separateMessageFromStack} from 'jest-message-util';
 import type {JestTestRunner, TestRunnerContext} from 'jest-runner';
 import {
+  type SnapshotResolver,
   buildSnapshotResolver,
   cleanup as cleanupSnapshots,
 } from 'jest-snapshot';
@@ -202,12 +203,17 @@ class TestScheduler {
     };
 
     const updateSnapshotState = async () => {
-      const contextsWithSnapshotResolvers = await Promise.all(
-        [...testContexts].map(
-          async context =>
-            [context, await buildSnapshotResolver(context.config)] as const,
-        ),
-      );
+      const contextsWithSnapshotResolvers: Array<
+        [TestContext, SnapshotResolver]
+      > = [];
+      // One at a time, so that a resolver only meets its own project's
+      // transformers.
+      for (const context of testContexts) {
+        contextsWithSnapshotResolvers.push([
+          context,
+          await buildSnapshotResolver(context.config),
+        ]);
+      }
 
       for (const [context, snapshotResolver] of contextsWithSnapshotResolvers) {
         const status = cleanupSnapshots(
@@ -242,30 +248,29 @@ class TestScheduler {
     const contextsByTestRunner = new WeakMap<JestTestRunner, TestContext>();
 
     try {
-      await Promise.all(
-        [...testContexts].map(async context => {
-          const {config} = context;
-          const runnerKey = `${config.runner}\0${stableRunnerOptionsKey(config.runnerOptions)}`;
-          if (testRunners[runnerKey]) {
-            return;
-          }
+      // One at a time, so that a runner only meets its own project's transformers.
+      for (const context of testContexts) {
+        const {config} = context;
+        const runnerKey = `${config.runner}\0${stableRunnerOptionsKey(config.runnerOptions)}`;
+        if (testRunners[runnerKey]) {
+          continue;
+        }
 
-          const transformer = await createScriptTransformer(config);
-          const Runner: TestRunnerConstructor =
-            await transformer.requireAndTranspileModule(config.runner);
-          const runner = new Runner(
-            this._globalConfig,
-            {
-              changedFiles: this._context.changedFiles,
-              sourcesRelatedToTestsInChangedFiles:
-                this._context.sourcesRelatedToTestsInChangedFiles,
-            },
-            config.runnerOptions,
-          );
-          testRunners[runnerKey] = runner;
-          contextsByTestRunner.set(runner, context);
-        }),
-      );
+        const transformer = await createScriptTransformer(config);
+        const Runner: TestRunnerConstructor =
+          await transformer.requireAndTranspileModule(config.runner);
+        const runner = new Runner(
+          this._globalConfig,
+          {
+            changedFiles: this._context.changedFiles,
+            sourcesRelatedToTestsInChangedFiles:
+              this._context.sourcesRelatedToTestsInChangedFiles,
+          },
+          config.runnerOptions,
+        );
+        testRunners[runnerKey] = runner;
+        contextsByTestRunner.set(runner, context);
+      }
 
       const testsByRunner = this._partitionTests(testRunners, tests);
 

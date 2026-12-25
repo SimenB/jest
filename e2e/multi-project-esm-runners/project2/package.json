@@ -1,0 +1,11 @@
+{
+  "type": "module",
+  "jest": {
+    "displayName": "project2",
+    "runner": "<rootDir>/runner.mjs",
+    "testEnvironment": "node",
+    "transform": {
+      "\\.tsx$": "<rootDir>/transformer.cjs"
+    }
+  }
+}

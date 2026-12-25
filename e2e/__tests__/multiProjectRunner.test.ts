@@ -735,3 +735,13 @@ test('warns about global options in a project that lives next to the global conf
     'Option "testFailureExitCode" is not supported in an individual project configuration',
   );
 });
+
+test('transforms what a runner imports with the transformer of its own project', () => {
+  const {exitCode, stdout} = runJest('multi-project-esm-runners', [
+    '--no-cache',
+  ]);
+
+  expect(stdout).toContain('project1: project1 transformer');
+  expect(stdout).toContain('project2: project2 transformer');
+  expect(exitCode).toBe(0);
+});

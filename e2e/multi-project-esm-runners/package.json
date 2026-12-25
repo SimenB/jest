@@ -1,0 +1,9 @@
+{
+  "type": "module",
+  "jest": {
+    "projects": [
+      "<rootDir>/project1",
+      "<rootDir>/project2"
+    ]
+  }
+}
