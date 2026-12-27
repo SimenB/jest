@@ -366,8 +366,13 @@ const handleSnapshotStateAfterRetry =
 export const eventHandler = async (event: Circus.Event): Promise<void> => {
   switch (event.name) {
     case 'test_start': {
+      const {nameOccurrences} = getRunnerState();
       jestExpect.setState({
         currentTestName: getTestID(event.test),
+        // A hook outside a test has no test of its own, and uses the name of
+        // the test that started last.
+        currentTestNameOccurrence: () =>
+          nameOccurrences.get(getTestExecutionContext()?.test ?? event.test),
         testFailing: event.test.failing,
       });
       break;

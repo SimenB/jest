@@ -18,6 +18,7 @@ import type {
   default as JasmineSpec,
   SpecResult,
 } from './jasmine/Spec';
+import type {default as JasmineSuite} from './jasmine/Suite';
 
 export type SetupOptions = {
   config: Config.ProjectConfig;
@@ -66,7 +67,41 @@ const addAssertionErrors = (result: SpecResult) => {
   result.failedExpectations = [...result.failedExpectations, ...jasmineErrors];
 };
 
+// Specs with a unique name are left out.
+const getTestNameOccurrences = (topSuite: JasmineSuite) => {
+  const specsByFullName = new Map<string, Array<JasmineSpec>>();
+
+  const collect = (suite: JasmineSuite) => {
+    for (const child of suite.children) {
+      if ('children' in child) {
+        collect(child);
+      } else {
+        const fullName = child.getFullName();
+        const namesakes = specsByFullName.get(fullName);
+        if (namesakes === undefined) {
+          specsByFullName.set(fullName, [child]);
+        } else {
+          namesakes.push(child);
+        }
+      }
+    }
+  };
+  collect(topSuite);
+
+  const occurrences = new Map<JasmineSpec, number>();
+  for (const namesakes of specsByFullName.values()) {
+    if (namesakes.length > 1) {
+      for (const [index, spec] of namesakes.entries()) {
+        occurrences.set(spec, index + 1);
+      }
+    }
+  }
+  return occurrences;
+};
+
 const patchJasmine = () => {
+  let testNameOccurrences: Map<JasmineSpec, number> | undefined;
+
   // @ts-expect-error: jasmine doesn't exist on globalThis
   globalThis.jasmine.Spec = (realSpec => {
     class Spec extends realSpec {
@@ -79,7 +114,18 @@ const patchJasmine = () => {
         };
         const onStart = attr.onStart;
         attr.onStart = (context: JasmineSpec) => {
-          jestExpect.setState({currentTestName: context.getFullName()});
+          // The test file declares its specs after this patch, so the tree is
+          // complete once the first spec starts.
+          testNameOccurrences ??= getTestNameOccurrences(
+            // @ts-expect-error: jasmine doesn't exist on globalThis
+            globalThis.jasmine.getEnv().topSuite(),
+          );
+          const nameOccurrence = testNameOccurrences.get(context);
+          context.result.nameOccurrence = nameOccurrence;
+          jestExpect.setState({
+            currentTestName: context.getFullName(),
+            currentTestNameOccurrence: () => nameOccurrence,
+          });
           onStart?.call(attr, context);
         };
         super(attr);

@@ -345,7 +345,7 @@ const getTestNamesPath = (test: Circus.TestEntry): Circus.TestNamesPath => {
 export const makeSingleTestResult = (
   test: Circus.TestEntry,
 ): Circus.TestResult => {
-  const {includeTestLocationInResult} = getState();
+  const {includeTestLocationInResult, nameOccurrences} = getState();
 
   const {status} = test;
   invariant(status, 'Status should be present after tests are run.');
@@ -383,6 +383,7 @@ export const makeSingleTestResult = (
     failing: test.failing,
     invocations: test.invocations,
     location,
+    nameOccurrence: nameOccurrences.get(test),
     numPassingAsserts: test.numPassingAsserts,
     retryReasons: retryReasonsDetailed.map(flattenErrorStack),
     retryReasonsDetailed,
@@ -432,6 +433,41 @@ export const getTestID = (test: Circus.TestEntry): string => {
   const testId = testNamesPath.join(' ');
   testIds.set(test, testId);
   return testId;
+};
+
+// Skipped and todo tests count too, or `.only` would change the positions of the
+// other tests. Tests with a unique ID are left out.
+export const getTestNameOccurrences = (
+  rootDescribeBlock: Circus.DescribeBlock,
+): Map<Circus.TestEntry, number> => {
+  const testsByID = new Map<string, Array<Circus.TestEntry>>();
+
+  const collect = (describeBlock: Circus.DescribeBlock) => {
+    for (const child of describeBlock.children) {
+      if (child.type === 'describeBlock') {
+        collect(child);
+      } else {
+        const id = getTestID(child);
+        const namesakes = testsByID.get(id);
+        if (namesakes === undefined) {
+          testsByID.set(id, [child]);
+        } else {
+          namesakes.push(child);
+        }
+      }
+    }
+  };
+  collect(rootDescribeBlock);
+
+  const occurrences = new Map<Circus.TestEntry, number>();
+  for (const namesakes of testsByID.values()) {
+    if (namesakes.length > 1) {
+      for (const [index, test] of namesakes.entries()) {
+        occurrences.set(test, index + 1);
+      }
+    }
+  }
+  return occurrences;
 };
 
 const _getError = (
@@ -537,6 +573,7 @@ export const parseSingleTestResult = (
     fullName,
     invocations: testResult.invocations,
     location: testResult.location,
+    nameOccurrence: testResult.nameOccurrence,
     numPassingAsserts: testResult.numPassingAsserts,
     retryMessages: formatRetryError
       ? testResult.retryReasonsDetailed.map(formatRetryError)

@@ -30,7 +30,7 @@ Three implications:
 
 Snapshot files (`*.snap`) are valid JavaScript modules: each snapshot is `exports['<test name> <counter>'] = '...';`. Format details enforced by `@jest/snapshot-utils`:
 
-- Keys come from `testNameToKey(testName, counter)` — `${testName} ${counter}`.
+- Keys come from `testNameToKey(testName, counter, nameOccurrence)` — `${testName} ${counter}`, or `${testName} ${nameOccurrence}.${counter}` for the second and later tests with the same full name.
 - Multi-line snapshots are wrapped with extra leading/trailing newlines (see `addExtraLineBreaks` / `removeExtraLineBreaks`). Don't `trim()` — that would chew custom-serializer output.
 - Backticks in values are escaped via `escapeBacktickString`.
 - A header banner is required at the top so editors and `--ci` can detect the file. `saveSnapshotFile` writes it.

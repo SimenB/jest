@@ -147,6 +147,12 @@ If a snapshot now fails for this reason, check the bytes and run Jest with `-u` 
 
 ## Snapshots and Output Changes
 
+### Snapshots of tests with the same full name
+
+If several tests in a file have the same full name, each of them now numbers its own snapshots. The first test keeps its snapshot names. The second test has `name 2.1`, `name 2.2`, and the third starts at `name 3.1`. In Jest 30 all of them shared one numbering, so tests could take each other's snapshots with `--randomize` or `test.concurrent`.
+
+Make sure that all tests pass before you upgrade. Then run the whole test suite once with `--updateSnapshot` and without `--testNamePattern`. Jest does not compare a renamed snapshot with its old value, so check that the diff only changes names. If a skipped test shares its name with another test, enable it for this run, because Jest removes its old snapshots as obsolete.
+
 ### Boxed primitives in `pretty-format`
 
 `Number`, `String`, `Boolean`, `BigInt` and `Symbol` objects are printed with the primitive they wrap. `new Number(1)` gives `[Number: 1]`, where Jest 30 gave `Number {}`. Properties added to such an object and the name of a subclass are no longer printed.

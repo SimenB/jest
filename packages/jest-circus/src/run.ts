@@ -27,6 +27,7 @@ import {
   getAllHooksForDescribe,
   getEachHooksForTest,
   getTestID,
+  getTestNameOccurrences,
   makeRunResult,
 } from './utils';
 
@@ -38,6 +39,7 @@ type DescribeRetryAttempt = {
   errorsBeforeAttempt: Map<Circus.TestEntry, number>;
   expectStateBeforeAttempt: {
     currentTestName: string | undefined;
+    currentTestNameOccurrence: (() => number | undefined) | undefined;
     testFailing: boolean | undefined;
   };
   hasExternalExpectState: boolean;
@@ -52,7 +54,11 @@ type RunContext = {
 };
 
 const run = async (): Promise<Circus.RunResult> => {
-  const {rootDescribeBlock, seed, randomize} = getState();
+  const state = getState();
+  const {rootDescribeBlock, seed, randomize} = state;
+  // `--randomize` shuffles each describe block when it runs, so count here,
+  // while the tests are still in definition order.
+  state.nameOccurrences = getTestNameOccurrences(rootDescribeBlock);
   jestExpect.setState({
     currentConcurrentTestName: () => {
       const test = getTestExecutionContext()?.test;
@@ -119,6 +125,7 @@ const _runTestsForDescribeBlock = async (
   while (true) {
     const {
       currentTestName,
+      currentTestNameOccurrence,
       expectedAssertionsNumber,
       isExpectingAssertions,
       suppressedErrors,
@@ -128,7 +135,11 @@ const _runTestsForDescribeBlock = async (
       errorsBeforeAttempt: new Map(
         tests.map(test => [test, test.errors.length] as const),
       ),
-      expectStateBeforeAttempt: {currentTestName, testFailing},
+      expectStateBeforeAttempt: {
+        currentTestName,
+        currentTestNameOccurrence,
+        testFailing,
+      },
       hasExternalExpectState:
         expectedAssertionsNumber !== null ||
         isExpectingAssertions ||

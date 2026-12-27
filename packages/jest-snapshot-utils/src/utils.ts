@@ -124,14 +124,27 @@ const denormalizeTestNameFromKey = (key: string): string =>
     }
   });
 
-export const testNameToKey = (testName: string, count: number): string =>
-  `${normalizeTestNameForKey(testName)} ${count}`;
+// The separator is a dot, because a suffix such as `#2` could also be the end of
+// another test's name.
+export const testNameToKey = (
+  testName: string,
+  count: number,
+  nameOccurrence?: number,
+): string =>
+  nameOccurrence !== undefined && nameOccurrence > 1
+    ? `${normalizeTestNameForKey(testName)} ${nameOccurrence}.${count}`
+    : `${normalizeTestNameForKey(testName)} ${count}`;
+
+const KEY_SUFFIX = / (?:(\d+)\.)?\d+$/;
+
+export const keyToNameOccurrence = (key: string): number =>
+  Number(KEY_SUFFIX.exec(key)?.[1] ?? 1);
 
 export const keyToTestName = (key: string): string => {
-  if (!/ \d+$/.test(key)) {
+  if (!KEY_SUFFIX.test(key)) {
     throw new Error('Snapshot keys must end with a number.');
   }
-  const testNameWithoutCount = key.replace(/ \d+$/, '');
+  const testNameWithoutCount = key.replace(KEY_SUFFIX, '');
   return denormalizeTestNameFromKey(testNameWithoutCount);
 };
 

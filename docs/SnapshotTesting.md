@@ -298,6 +298,8 @@ exports[`<UserName /> should render null`] = `
 exports[`<UserName /> should render Alan Turing`] = `null`;
 ```
 
+Jest names a snapshot after the full test name, which is every enclosing `describe` title and then the test title, followed by a number that counts the snapshots of that test. If several tests in a file have the same full name, the later ones have their own numbering. The first test has `full name 1` and `full name 2`, the second test has `full name 2.1` and `full name 2.2`, and the third test starts at `full name 3.1`. This follows the order of the tests in the file, so if you reorder tests with the same name, their snapshot names change.
+
 ## Frequently Asked Questions
 
 ### Are snapshots written automatically on Continuous Integration (CI) systems?

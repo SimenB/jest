@@ -9,6 +9,7 @@ import * as fs from 'graceful-fs';
 import {
   type SnapshotData,
   getSnapshotData,
+  keyToNameOccurrence,
   keyToTestName,
   saveSnapshotFile,
   testNameToKey,
@@ -34,12 +35,20 @@ export type SnapshotStateOptions = {
 export type SnapshotMatchOptions = {
   readonly testName: string;
   readonly testIdentity?: object;
+  readonly nameOccurrence?: number;
   readonly received: unknown;
   readonly key?: string;
   readonly inlineSnapshot?: string;
   readonly isInline: boolean;
   readonly error?: Error;
   readonly testFailing?: boolean;
+};
+
+export type SnapshotFailOptions = {
+  readonly testName: string;
+  readonly testIdentity?: object;
+  readonly nameOccurrence?: number;
+  readonly key?: string;
 };
 
 type SnapshotReturnOptions = {
@@ -81,6 +90,11 @@ type AttemptRecord = {
   inlineSnapshots: Set<InlineSnapshot>;
   writes: AttemptWrites | undefined;
 };
+
+// Matchers outside Jest read `_counters` by test name, so the first test with a
+// name has to keep the plain name.
+const getCounterKey = (testName: string, nameOccurrence = 1): string =>
+  nameOccurrence === 1 ? testName : `${testName}\0${nameOccurrence}`;
 
 export default class SnapshotState {
   private _counters: Map<string, number>;
@@ -132,15 +146,29 @@ export default class SnapshotState {
     return this._snapshotPath;
   }
 
-  markSnapshotsAsCheckedForTest(testName: string): void {
+  markSnapshotsAsCheckedForTest(
+    testName: string,
+    nameOccurrence?: number,
+  ): void {
     for (const uncheckedKey of this._uncheckedKeys) {
       const keyTestName = keyToTestName(uncheckedKey);
       // A hint is joined onto the test name with ': ' before the key is built,
       // so the recovered name of a hinted snapshot is longer than the name the
       // runner reports for the test that took it.
-      if (keyTestName === testName || keyTestName.startsWith(`${testName}: `)) {
-        this._uncheckedKeys.delete(uncheckedKey);
+      if (
+        keyTestName !== testName &&
+        !keyTestName.startsWith(`${testName}: `)
+      ) {
+        continue;
       }
+      // Not every test runner passes the occurrence.
+      if (
+        nameOccurrence !== undefined &&
+        keyToNameOccurrence(uncheckedKey) !== nameOccurrence
+      ) {
+        continue;
+      }
+      this._uncheckedKeys.delete(uncheckedKey);
     }
   }
 
@@ -219,16 +247,20 @@ export default class SnapshotState {
     }
   }
 
-  // Counters number keys per full test name, and full names can collide
-  // across tests. Undoing an increment could double-undo a collision, so the
-  // record keeps each counter's value from before the test first touched it.
-  private _bumpCounter(testName: string, testIdentity?: object): number {
+  // Undoing an increment could undo more than this test's own, so the record
+  // keeps each counter's value from before the test first touched it.
+  private _bumpCounter(
+    testName: string,
+    nameOccurrence: number | undefined,
+    testIdentity?: object,
+  ): number {
+    const counterKey = getCounterKey(testName, nameOccurrence);
     const record = this._recordFor(testIdentity);
-    if (record !== undefined && !record.counters.has(testName)) {
-      record.counters.set(testName, this._counters.get(testName));
+    if (record !== undefined && !record.counters.has(counterKey)) {
+      record.counters.set(counterKey, this._counters.get(counterKey));
     }
-    const count = (this._counters.get(testName) ?? 0) + 1;
-    this._counters.set(testName, count);
+    const count = (this._counters.get(counterKey) ?? 0) + 1;
+    this._counters.set(counterKey, count);
     return count;
   }
 
@@ -271,11 +303,11 @@ export default class SnapshotState {
     for (const key of record.checkedKeys) {
       this._uncheckedKeys.add(key);
     }
-    for (const [testName, previous] of record.counters) {
+    for (const [counterKey, previous] of record.counters) {
       if (previous === undefined) {
-        this._counters.delete(testName);
+        this._counters.delete(counterKey);
       } else {
-        this._counters.set(testName, previous);
+        this._counters.set(counterKey, previous);
       }
     }
     // The dirty flag can only be undone when every write since this test's
@@ -356,6 +388,7 @@ export default class SnapshotState {
   match({
     testName,
     testIdentity,
+    nameOccurrence,
     received,
     key,
     inlineSnapshot,
@@ -363,10 +396,10 @@ export default class SnapshotState {
     error,
     testFailing = false,
   }: SnapshotMatchOptions): SnapshotReturnOptions {
-    const count = this._bumpCounter(testName, testIdentity);
+    const count = this._bumpCounter(testName, nameOccurrence, testIdentity);
 
     if (!key) {
-      key = testNameToKey(testName, count);
+      key = testNameToKey(testName, count, nameOccurrence);
     }
 
     // Do not mark the snapshot as "checked" if the snapshot is inline and
@@ -472,16 +505,16 @@ export default class SnapshotState {
     };
   }
 
-  fail(
-    testName: string,
-    _received: unknown,
-    key?: string,
-    testIdentity?: object,
-  ): string {
-    const count = this._bumpCounter(testName, testIdentity);
+  fail({
+    testName,
+    testIdentity,
+    nameOccurrence,
+    key,
+  }: SnapshotFailOptions): string {
+    const count = this._bumpCounter(testName, nameOccurrence, testIdentity);
 
     if (!key) {
-      key = testNameToKey(testName, count);
+      key = testNameToKey(testName, count, nameOccurrence);
     }
 
     this._markKeyChecked(key, testIdentity);
