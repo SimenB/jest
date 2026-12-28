@@ -310,28 +310,11 @@ describe('tests sharing a full name', () => {
   });
 });
 
-test('clear without a test identity removes all pending inline snapshots', () => {
-  const filename = path.join(rootDir, 'example.test.js');
-  fs.writeFileSync(filename, 'expect(1).toMatchInlineSnapshot();\n');
+test('clear throws without a test identity', () => {
   const snapshotState = makeSnapshotState(rootDir, 'new');
 
-  snapshotState.match({
-    error: makeErrorAt(filename, 1),
-    isInline: true,
-    received: 'added',
-    testIdentity: {},
-    testName: 'added snapshot',
-  });
-  expect(snapshotState.added).toBe(1);
-
-  snapshotState.clear();
-
-  expect(snapshotState.added).toBe(0);
-  expect(snapshotState.updated).toBe(0);
-  expect(snapshotState.save()).toEqual({deleted: false, saved: false});
-  expect(fs.readFileSync(filename, 'utf8')).toBe(
-    'expect(1).toMatchInlineSnapshot();\n',
-  );
+  // @ts-expect-error -- The parameter was optional before.
+  expect(() => snapshotState.clear()).toThrow('needs the `testIdentity`');
 });
 
 describe('markSnapshotsAsCheckedForTest', () => {
