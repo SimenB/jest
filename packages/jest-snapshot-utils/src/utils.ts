@@ -138,7 +138,7 @@ export const testNameToKey = (
 const KEY_SUFFIX = / (?:(\d+)\.)?\d+$/;
 
 export const keyToNameOccurrence = (key: string): number =>
-  Number(KEY_SUFFIX.exec(key)?.[1] ?? 1);
+  +(KEY_SUFFIX.exec(key)?.[1] ?? 1);
 
 export const keyToTestName = (key: string): string => {
   if (!KEY_SUFFIX.test(key)) {
@@ -157,14 +157,18 @@ export const getSnapshotData = (
 } => {
   const data = Object.create(null);
   let snapshotContents = '';
+  let failure: {error: any} | undefined;
 
   if (fs.existsSync(snapshotPath)) {
+    // Not in the `try` block: a file that can't be read must not be replaced.
+    snapshotContents = fs.readFileSync(snapshotPath, 'utf8');
     try {
-      snapshotContents = fs.readFileSync(snapshotPath, 'utf8');
       // eslint-disable-next-line no-new-func
       const populate = new Function('exports', snapshotContents);
       populate(data);
-    } catch {}
+    } catch (error) {
+      failure = {error};
+    }
   }
 
   const validationResult = validateSnapshotHeader(snapshotContents);
@@ -172,6 +176,16 @@ export const getSnapshotData = (
 
   if (update === 'none' && isInvalid) {
     throw validationResult;
+  }
+
+  // With `--updateSnapshot`, Jest writes the file again, for example after a
+  // merge conflict.
+  if (update !== 'all' && failure) {
+    throw new Error(
+      `Cannot read the snapshot file ${snapshotPath}: ${failure.error?.message ?? failure.error}\n\n` +
+        'Fix the file, or run Jest with `--updateSnapshot` to write it again.',
+      {cause: failure.error},
+    );
   }
 
   let dirty = false;

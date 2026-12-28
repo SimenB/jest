@@ -268,33 +268,6 @@ describe('tests sharing a full name', () => {
     ]);
   });
 
-  test('claim only their own snapshots when they are skipped', () => {
-    const snapshotPath = path.join(rootDir, 'example.test.js.snap');
-    fs.writeFileSync(
-      snapshotPath,
-      [
-        '// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing',
-        'exports[`same name 1`] = `"first"`;',
-        'exports[`same name 2.1`] = `"second"`;',
-        'exports[`same name: hint 2.1`] = `"second with a hint"`;',
-      ].join('\n\n'),
-    );
-    const createState = () =>
-      new SnapshotState(snapshotPath, {
-        rootDir,
-        snapshotFormat: {},
-        updateSnapshot: 'none',
-      });
-
-    const snapshotState = createState();
-    snapshotState.markSnapshotsAsCheckedForTest('same name', 2);
-    expect(snapshotState.getUncheckedKeys()).toEqual(['same name 1']);
-
-    const stateWithoutOccurrence = createState();
-    stateWithoutOccurrence.markSnapshotsAsCheckedForTest('same name');
-    expect(stateWithoutOccurrence.getUncheckedKeys()).toEqual([]);
-  });
-
   test('keep their own counters when one of them retries', () => {
     const snapshotPath = path.join(rootDir, 'example.test.js.snap');
     const snapshotState = new SnapshotState(snapshotPath, {
@@ -423,6 +396,155 @@ describe('markSnapshotsAsCheckedForTest', () => {
     // A key left by a removed `test('a: b')` is indistinguishable from a hinted
     // snapshot of `test('a')`, so it is claimed and never reported obsolete.
     // Telling them apart needs ownership the key format does not record.
+    expect(snapshotState.getUncheckedKeys()).toEqual([]);
+  });
+
+  test.each([
+    ['a', []],
+    ['a: b', ['a: other 1']],
+    ['a: b: c', ['a: b 1', 'a: other 1']],
+    ['b', ['a: b 1', 'a: b: c 1', 'a: other 1']],
+  ])('finds the keys of %j when names contain the separator', (name, left) => {
+    const snapshotState = stateWithKeys(['a: b 1', 'a: b: c 1', 'a: other 1']);
+
+    snapshotState.markSnapshotsAsCheckedForTest(name);
+
+    expect(snapshotState.getUncheckedKeys()).toEqual(left);
+  });
+
+  test('claims the keys of one test after another', () => {
+    const snapshotState = stateWithKeys(['a test 1', 'b test 1', 'c test 1']);
+
+    snapshotState.markSnapshotsAsCheckedForTest('a test');
+    snapshotState.markSnapshotsAsCheckedForTest('no snapshots');
+    snapshotState.markSnapshotsAsCheckedForTest('c test');
+
+    expect(snapshotState.getUncheckedKeys()).toEqual(['b test 1']);
+  });
+
+  test('claims the keys that clearing an earlier attempt gave back', () => {
+    const snapshotState = stateWithKeys(['a test 1', 'b test 1']);
+    const testIdentity = {};
+    snapshotState.match({
+      isInline: false,
+      received: 'value',
+      testIdentity,
+      testName: 'a test',
+    });
+    snapshotState.markSnapshotsAsCheckedForTest('b test');
+    expect(snapshotState.getUncheckedKeys()).toEqual([]);
+
+    snapshotState.clear(testIdentity);
+    expect(snapshotState.getUncheckedKeys()).toEqual(['a test 1']);
+    snapshotState.markSnapshotsAsCheckedForTest('a test');
+
+    expect(snapshotState.getUncheckedKeys()).toEqual([]);
+  });
+
+  test('claims the keys while a test mocks `Map`', () => {
+    const snapshotState = stateWithKeys(['a test 1', 'b test 1']);
+    const get = jest.spyOn(Map.prototype, 'get').mockReturnValue(undefined);
+    const set = jest.spyOn(Map.prototype, 'set').mockReturnThis();
+    try {
+      snapshotState.markSnapshotsAsCheckedForTest('a test');
+    } finally {
+      get.mockRestore();
+      set.mockRestore();
+    }
+
+    expect(snapshotState.getUncheckedKeys()).toEqual(['b test 1']);
+  });
+
+  test.each([
+    ['String.prototype.indexOf', String.prototype, 'indexOf', -1],
+    ['String.prototype.slice', String.prototype, 'slice', ''],
+    ['Array.prototype.push', Array.prototype, 'push', 0],
+    [
+      'Array.prototype[Symbol.iterator]',
+      Array.prototype,
+      Symbol.iterator,
+      {next: () => ({done: true})},
+    ],
+    ['Object.create', Object, 'create', undefined],
+    ['Number', globalThis, 'Number', NaN],
+  ] as const)(
+    'claims the keys while a test mocks `%s`',
+    (_, prototype, method, value) => {
+      const snapshotState = stateWithKeys(['a test: hint 1', 'b test 1']);
+      const original = Reflect.get(prototype, method);
+      // Not a spy, because recording its calls would use the mocked method.
+      Reflect.set(prototype, method, () => value);
+      try {
+        snapshotState.markSnapshotsAsCheckedForTest('a test', 1);
+      } finally {
+        Reflect.set(prototype, method, original);
+      }
+
+      expect(snapshotState.getUncheckedKeys()).toEqual(['b test 1']);
+    },
+  );
+
+  test.each(['__proto__', 'constructor'])(
+    'claims the keys of a test named %j',
+    name => {
+      const snapshotState = stateWithKeys(['a test 1']);
+      snapshotState.markSnapshotsAsCheckedForTest(name);
+      expect(snapshotState.getUncheckedKeys()).toEqual(['a test 1']);
+
+      const namedState = stateWithKeys([`${name} 1`, 'a test 1']);
+      namedState.markSnapshotsAsCheckedForTest(name);
+      expect(namedState.getUncheckedKeys()).toEqual(['a test 1']);
+    },
+  );
+
+  test('claims the keys of tests with the same name one test at a time', () => {
+    const snapshotState = stateWithKeys([
+      'a test 1',
+      'a test 2',
+      'a test 2.1',
+      'a test: hint 2.1',
+      'a test 3.1',
+      'a test 10.1',
+      'a test: extra 1',
+    ]);
+
+    snapshotState.markSnapshotsAsCheckedForTest('a test', 2);
+    expect(snapshotState.getUncheckedKeys()).toEqual([
+      'a test 1',
+      'a test 2',
+      'a test 3.1',
+      'a test 10.1',
+      'a test: extra 1',
+    ]);
+
+    snapshotState.markSnapshotsAsCheckedForTest('a test', 1);
+    snapshotState.markSnapshotsAsCheckedForTest('a test', 4);
+    expect(snapshotState.getUncheckedKeys()).toEqual([
+      'a test 3.1',
+      'a test 10.1',
+    ]);
+
+    snapshotState.markSnapshotsAsCheckedForTest('a test', 10);
+    snapshotState.markSnapshotsAsCheckedForTest('a test', 3);
+    expect(snapshotState.getUncheckedKeys()).toEqual([]);
+  });
+
+  test('claims the keys of every test with the name if the runner does not say which', () => {
+    const snapshotState = stateWithKeys(['a test 1', 'a test 2.1', 'b test 1']);
+
+    snapshotState.markSnapshotsAsCheckedForTest('a test');
+
+    expect(snapshotState.getUncheckedKeys()).toEqual(['b test 1']);
+  });
+
+  test('claims the keys of several tests with the same name', () => {
+    const snapshotState = stateWithKeys(['a test 1', 'a test 2', 'b test 1']);
+
+    snapshotState.markSnapshotsAsCheckedForTest('a test');
+    snapshotState.markSnapshotsAsCheckedForTest('a test');
+    expect(snapshotState.getUncheckedKeys()).toEqual(['b test 1']);
+
+    snapshotState.markSnapshotsAsCheckedForTest('b test');
     expect(snapshotState.getUncheckedKeys()).toEqual([]);
   });
 });

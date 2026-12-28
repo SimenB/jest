@@ -96,6 +96,41 @@ type AttemptRecord = {
 const getCounterKey = (testName: string, nameOccurrence = 1): string =>
   nameOccurrence === 1 ? testName : `${testName}\0${nameOccurrence}`;
 
+type KeysByNameOccurrence = Record<number, Array<string> | undefined>;
+type KeysByTestName = Record<string, KeysByNameOccurrence | undefined>;
+
+// A hint is joined onto the test name with ': ' before the key is built, and a
+// test name can contain ': ' too. So a key can belong to its whole name, or to
+// any part of it that ends before a ': '.
+//
+// Apart from `keyToTestName` and `keyToNameOccurrence`, this doesn't use a `Map`
+// or call any built-in methods, because a test can mock them. Keys that aren't
+// found are removed from the snapshot file.
+function groupKeysByTestName(keys: Iterable<string>): KeysByTestName {
+  const keysByTestName = {__proto__: null} as unknown as KeysByTestName;
+  for (const key of keys) {
+    const name = keyToTestName(key);
+    const nameOccurrence = keyToNameOccurrence(key);
+    let start = '';
+    for (let index = 0; index < name.length; index++) {
+      if (name[index] === ':' && name[index + 1] === ' ') {
+        addKey(start, nameOccurrence, key);
+      }
+      start += name[index];
+    }
+    addKey(name, nameOccurrence, key);
+  }
+  return keysByTestName;
+
+  function addKey(testName: string, nameOccurrence: number, key: string) {
+    const keysByNameOccurrence = (keysByTestName[testName] ??= {
+      __proto__: null,
+    } as unknown as KeysByNameOccurrence);
+    const testKeys = (keysByNameOccurrence[nameOccurrence] ??= []);
+    testKeys[testKeys.length] = key;
+  }
+}
+
 export default class SnapshotState {
   private _counters: Map<string, number>;
   private _dirty: boolean;
@@ -106,6 +141,7 @@ export default class SnapshotState {
   private _attemptRecordsByTest: WeakMap<object, AttemptRecord>;
   private _writeCount: number;
   private readonly _uncheckedKeys: Set<string>;
+  private _uncheckedKeysByTestName: KeysByTestName | undefined;
   private readonly _prettierPath: string | null;
   private readonly _rootDir: string;
 
@@ -150,25 +186,30 @@ export default class SnapshotState {
     testName: string,
     nameOccurrence?: number,
   ): void {
-    for (const uncheckedKey of this._uncheckedKeys) {
-      const keyTestName = keyToTestName(uncheckedKey);
-      // A hint is joined onto the test name with ': ' before the key is built,
-      // so the recovered name of a hinted snapshot is longer than the name the
-      // runner reports for the test that took it.
-      if (
-        keyTestName !== testName &&
-        !keyTestName.startsWith(`${testName}: `)
-      ) {
-        continue;
-      }
-      // Not every test runner passes the occurrence.
-      if (
-        nameOccurrence !== undefined &&
-        keyToNameOccurrence(uncheckedKey) !== nameOccurrence
-      ) {
-        continue;
-      }
-      this._uncheckedKeys.delete(uncheckedKey);
+    this._uncheckedKeysByTestName ??= groupKeysByTestName(this._uncheckedKeys);
+    const keysByNameOccurrence = this._uncheckedKeysByTestName[testName];
+    if (keysByNameOccurrence === undefined) {
+      return;
+    }
+
+    if (nameOccurrence !== undefined) {
+      this._markAsChecked(keysByNameOccurrence[nameOccurrence]);
+      return;
+    }
+
+    // Not every test runner passes the occurrence.
+    for (const occurrence in keysByNameOccurrence) {
+      this._markAsChecked(keysByNameOccurrence[occurrence]);
+    }
+    // Several tests can have the same name. Their keys are already deleted, so
+    // don't go through them again.
+    this._uncheckedKeysByTestName[testName] = undefined;
+  }
+
+  private _markAsChecked(keys: Array<string> = []): void {
+    // eslint-disable-next-line unicorn/no-for-loop, @typescript-eslint/prefer-for-of -- a test can mock the iterator of arrays
+    for (let index = 0; index < keys.length; index++) {
+      this._uncheckedKeys.delete(keys[index]);
     }
   }
 
@@ -303,6 +344,7 @@ export default class SnapshotState {
     for (const key of record.checkedKeys) {
       this._uncheckedKeys.add(key);
     }
+    this._uncheckedKeysByTestName = undefined;
     for (const [counterKey, previous] of record.counters) {
       if (previous === undefined) {
         this._counters.delete(counterKey);
