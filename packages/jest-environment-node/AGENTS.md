@@ -33,6 +33,18 @@ The concrete class is a thin wrapper over `jest-environment-jsdom-abstract`, whi
 
 **JSDOM versions**: The abstract class handles both JSDOM 26 (`virtualConsole.sendTo`) and JSDOM 27+ (`virtualConsole.forwardTo`).
 
+## Benchmark
+
+Run it when you change `GlobalsCleaner`, or `deleteProperties` in `packages/jest-util/src/garbage-collection-utils.ts`. It spawns the built CLI, so run `yarn build:js` first:
+
+```bash
+node packages/jest-environment-node/__benchmarks__/test.mts # every case, with 200,000 and 1,000,000 properties
+node packages/jest-environment-node/__benchmarks__/test.mts array # or record
+node packages/jest-environment-node/__benchmarks__/test.mts 5000000 array # one size
+```
+
+Each case runs with every `globalsCleanup` mode. Compare the `cleanup` column, not `total`, and alternate between the two revisions at least twice. If `per property` is clearly higher at 1,000,000 properties than at 200,000, a cost grows faster than the number of properties.
+
 ## Hard rules
 
 - Never share mutable state between environment instances — each test file gets its own instance.
