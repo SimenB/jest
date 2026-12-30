@@ -9,10 +9,10 @@
  * Five groups of cases. The first argument is the number of files in the haste
  * map. The second picks one group, all run without it.
  *
- * `build` measures what a reported removal costs `buildHasteMap`. A removal
- * makes it discard `map`/`mocks` and walk every tracked file; without one it
- * walks only `changedFiles`. Both runs do the same useful work — one changed
- * file — so the gap between them is the price of the full pass.
+ * `build` measures what a reported change costs `buildHasteMap`. A changed or
+ * removed file makes it discard `map`/`mocks` and walk every tracked file;
+ * without one it walks nothing. The changed file is already processed, so the
+ * gap between the runs is the price of the full pass.
  *
  * This group does not touch the disk: every file is already `visited` with its
  * haste name in `map`, which is the case the shortcut in `processFile` is built
@@ -51,17 +51,17 @@
  *   node --allow-natives-syntax packages/jest-haste-map/__benchmarks__/test.mts 10000 watch
  *   node --allow-natives-syntax packages/jest-haste-map/__benchmarks__/test.mts 1000 extract
  *
- * `build` with one removal, measured on an M-series laptop, median of 5, with
- * deep paths:
+ * `build` with one changed file, measured on an M-series laptop, median of 5,
+ * with deep paths:
  *
  *      1 000 files    0.4 ms
  *     10 000 files    6.2 ms
  *    100 000 files   ~60 ms
  *
- * Handling removals incrementally instead was considered and dropped: ~60 ms
- * once at startup, on runs that saw a deletion, did not justify trusting the
- * cached `map`/`mocks` rather than re-deriving them. Re-run this before
- * revisiting that.
+ * Handling changes and removals incrementally instead was considered and
+ * dropped: ~60 ms once at startup, on runs that saw a change, did not justify
+ * trusting the cached `map`/`mocks` rather than re-deriving them. Re-run this
+ * before revisiting that.
  */
 
 import * as assert from 'node:assert';
@@ -171,17 +171,14 @@ function makeHasteMapWithoutNames(getFilePath = getModulePath) {
   return hasteMap;
 }
 
-function createBenchmark(withRemoval: boolean) {
+function createBenchmark(withChange: boolean) {
   const hasteMap = makeHasteMap();
   const [firstFile, firstMetadata] = hasteMap.files.entries().next().value!;
-  const changedFiles = new Map([[firstFile, firstMetadata]]);
-  // A removal only has to be reported to trigger the full pass; the file is
-  // already absent from `files`, exactly as the crawlers leave it.
-  const removedFiles = new Map<string, FileMetaData>(
-    withRemoval
-      ? [[path.join('src', 'gone.js'), ['gone', 1, 42, 1, '', null]]]
-      : [],
+  // A change only has to be reported to trigger the full pass.
+  const changedFiles = new Map<string, FileMetaData>(
+    withChange ? [[firstFile, firstMetadata]] : [],
   );
+  const removedFiles = new Map<string, FileMetaData>();
 
   const fileProcessor = new FileProcessor(
     makeOptions(),
@@ -193,10 +190,11 @@ function createBenchmark(withRemoval: boolean) {
   );
 
   return async () => {
-    const result = await fileProcessor.buildHasteMap(
-      {changedFiles, hasteMap, removedFiles},
-      () => {},
-    );
+    const result = await fileProcessor.buildHasteMap({
+      changedFiles,
+      hasteMap,
+      removedFiles,
+    });
 
     // Guard against timing a no-op: the surviving files must still be mapped.
     assert.strictEqual(result.map.size, fileCount);
@@ -204,22 +202,17 @@ function createBenchmark(withRemoval: boolean) {
 }
 
 function report(results: Array<BenchNode.BenchmarkResult>) {
-  const [withoutRemoval, withRemoval] = results.map(
-    ({opsSec}) => 1000 / opsSec!,
-  );
+  const [withoutChange, withChange] = results.map(({opsSec}) => 1000 / opsSec!);
 
   console.log('-'.repeat(75));
   console.log(`mean over ${fileCount} files`);
-  console.log(
-    'one changed file, no removal:',
-    `${withoutRemoval.toFixed(4)} ms`,
-  );
-  console.log('one changed file, one removal:', `${withRemoval.toFixed(1)} ms`);
+  console.log('no changed file:', `${withoutChange.toFixed(4)} ms`);
+  console.log('one changed file:', `${withChange.toFixed(1)} ms`);
 
   console.log('-'.repeat(75));
   console.log(
-    'cost of the full pass a removal forces:',
-    `${(withRemoval - withoutRemoval).toFixed(1)} ms`,
+    'cost of the full pass a change forces:',
+    `${(withChange - withoutChange).toFixed(1)} ms`,
   );
 }
 
@@ -653,8 +646,8 @@ function addExtractBenchmark(suite: Suite, functionCount: number) {
 
 if (!onlyGroup || onlyGroup === 'build') {
   const suite = new Suite({reporter: report});
-  suite.add('no removal', createBenchmark(false));
-  suite.add('one removal', createBenchmark(true));
+  suite.add('no change', createBenchmark(false));
+  suite.add('one change', createBenchmark(true));
   await suite.run();
 }
 

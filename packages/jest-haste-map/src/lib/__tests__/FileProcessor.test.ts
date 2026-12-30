@@ -9,7 +9,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import {setFlagsFromString} from 'node:v8';
 import {runInNewContext} from 'node:vm';
-import type {WorkerMetadata} from '../../types';
+import type {FileMetaData, WorkerMetadata} from '../../types';
 import type * as WorkerModule from '../../worker';
 import {DuplicateError, FileProcessor} from '../FileProcessor';
 import {WorkerPool} from '../WorkerPool';
@@ -523,10 +523,7 @@ describe('FileProcessor', () => {
         ['src/Old.js', ['OldModule', 999, 42, 1, '', null] as any],
       ]);
 
-      await fp.buildHasteMap(
-        {changedFiles: undefined, hasteMap, removedFiles},
-        jest.fn(),
-      );
+      await fp.buildHasteMap({changedFiles: undefined, hasteMap, removedFiles});
 
       expect(worker.worker).toHaveBeenCalledTimes(2);
     });
@@ -551,7 +548,7 @@ describe('FileProcessor', () => {
         );
       const fp = new FileProcessor(makeOptions(), console, pool);
 
-      await fp.buildHasteMap({hasteMap, removedFiles: new Map()}, jest.fn());
+      await fp.buildHasteMap({hasteMap, removedFiles: new Map()});
 
       expect(hasteMap.files.get('0.js')![4]).toBe(expected);
     });
@@ -575,7 +572,7 @@ describe('FileProcessor', () => {
         });
         jest.mocked(pool.get).mockReturnValue({getSha1: worker, worker});
         const fp = new FileProcessor(makeOptions(), console, pool);
-        await fp.buildHasteMap({hasteMap, removedFiles: new Map()}, jest.fn());
+        await fp.buildHasteMap({hasteMap, removedFiles: new Map()});
         return hasteMap;
       }
 
@@ -645,7 +642,7 @@ describe('FileProcessor', () => {
           .mockImplementation(forceInBand => (forceInBand ? inBand : farm));
 
         const fp = new FileProcessor(makeOptions(options), console, pool);
-        await fp.buildHasteMap({hasteMap, removedFiles: new Map()}, jest.fn());
+        await fp.buildHasteMap({hasteMap, removedFiles: new Map()});
 
         for (const metadata of hasteMap.files.values()) {
           expect(metadata[3]).toBe(1);
@@ -715,7 +712,7 @@ describe('FileProcessor', () => {
         );
 
         expect(() =>
-          fp.buildHasteMap({hasteMap, removedFiles: new Map()}, jest.fn()),
+          fp.buildHasteMap({hasteMap, removedFiles: new Map()}),
         ).toThrow(DuplicateError);
         await new Promise(resolve => setImmediate(resolve));
 
@@ -725,30 +722,60 @@ describe('FileProcessor', () => {
       }
     });
 
-    it('calls recoverDuplicates for each removed file', async () => {
+    it('drops the old haste name of a changed file', async () => {
       const hasteMap = createEmptyMap();
+      const changedFile: FileMetaData = ['', 2000, 42, 0, '', null];
+      hasteMap.files.set('pkg/package.json', changedFile);
+      hasteMap.files.set('src/A.js', ['A', 1000, 42, 1, '', null]);
+      hasteMap.map.set('OldName', {g: ['pkg/package.json', 1]});
+      hasteMap.map.set('A', {g: ['src/A.js', 0]});
+      const pool = new MockWorkerPool({
+        maxWorkers: 1,
+        workerPath: FAKE_WORKER_PATH,
+      });
+      jest
+        .mocked(pool.get)
+        .mockReturnValue(
+          makeWorker({id: 'NewName', module: ['pkg/package.json', 1]}),
+        );
+      const fp = new FileProcessor(makeOptions(), console, pool);
+
+      await fp.buildHasteMap({
+        changedFiles: new Map([['pkg/package.json', changedFile]]),
+        hasteMap,
+        removedFiles: new Map(),
+      });
+
+      expect(hasteMap.map.keys().toArray().sort()).toEqual(['A', 'NewName']);
+    });
+
+    it('drops a collision when every file in it got another haste name', async () => {
+      const hasteMap = createEmptyMap();
+      hasteMap.files.set('src/A.js', ['', 1000, 42, 0, '', null]);
+      hasteMap.files.set('src/B.js', ['', 2000, 42, 0, '', null]);
+      hasteMap.duplicates.set(
+        'Name',
+        new Map([
+          [
+            'g',
+            new Map([
+              ['src/A.js', 0],
+              ['src/B.js', 0],
+            ]),
+          ],
+        ]),
+      );
       const pool = new MockWorkerPool({
         maxWorkers: 1,
         workerPath: FAKE_WORKER_PATH,
       });
       jest.mocked(pool.get).mockReturnValue(makeWorker());
-
       const fp = new FileProcessor(makeOptions(), console, pool);
-      const recoverDuplicates = jest.fn();
-      const removedFiles = new Map([
-        ['src/Old.js', ['OldModule', 999, 42, 1, '', null] as any],
-      ]);
 
-      await fp.buildHasteMap(
-        {changedFiles: new Map(), hasteMap, removedFiles},
-        recoverDuplicates,
-      );
+      await fp.buildHasteMap({hasteMap, removedFiles: new Map()});
 
-      expect(recoverDuplicates).toHaveBeenCalledWith(
-        hasteMap,
-        'src/Old.js',
-        'OldModule',
-      );
+      expect(hasteMap.duplicates.size).toBe(0);
+      expect(hasteMap.map.has('Name')).toBe(false);
     });
 
     it('calls workerPool.end() after processing', async () => {
@@ -760,10 +787,11 @@ describe('FileProcessor', () => {
       jest.mocked(pool.get).mockReturnValue(makeWorker());
 
       const fp = new FileProcessor(makeOptions(), console, pool);
-      await fp.buildHasteMap(
-        {changedFiles: new Map(), hasteMap, removedFiles: new Map()},
-        jest.fn(),
-      );
+      await fp.buildHasteMap({
+        changedFiles: new Map(),
+        hasteMap,
+        removedFiles: new Map(),
+      });
 
       expect(pool.end).toHaveBeenCalledTimes(1);
     });
@@ -804,7 +832,7 @@ describe('FileProcessor', () => {
       );
 
       expect(() =>
-        fp.buildHasteMap({hasteMap, removedFiles: new Map()}, jest.fn()),
+        fp.buildHasteMap({hasteMap, removedFiles: new Map()}),
       ).toThrow(DuplicateError);
       expect(pool.end).toHaveBeenCalledTimes(1);
     });

@@ -491,9 +491,7 @@ class HasteMap extends EventEmitter implements IHasteMap {
     changedFiles?: FileData;
     hasteMap: InternalHasteMap;
   }): Promise<InternalHasteMap> {
-    return this._fileProcessor.buildHasteMap(data, (map, relPath, name) =>
-      this._recoverDuplicates(map, relPath, name),
-    );
+    return this._fileProcessor.buildHasteMap(data);
   }
 
   /**

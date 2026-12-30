@@ -1302,6 +1302,32 @@ describe('HasteMap', () => {
     });
   });
 
+  it('recovers when a duplicate file gets another haste name', async () => {
+    const firstPath = path.join('/', 'project', 'fruits', 'a', 'package.json');
+    const secondPath = path.join('/', 'project', 'fruits', 'b', 'package.json');
+    mockFs[firstPath] = '{"name": "Duplicate"}';
+    mockFs[secondPath] = '{"name": "Duplicate"}';
+    let data;
+    ({__hasteMapForTest: data} = await (
+      await HasteMap.create(defaultConfig)
+    ).build());
+    expect(data.duplicates.has('Duplicate')).toBe(true);
+
+    mockChangedFiles = object({[secondPath]: '{"name": "Other"}'});
+    mockClocks = createMap({fruits: 'c:fake-clock:3'});
+    ({__hasteMapForTest: data} = await (
+      await HasteMap.create(defaultConfig)
+    ).build());
+
+    expect(useBuitinsInContext(data.duplicates)).toEqual(new Map());
+    expect(data.map.get('Duplicate')).toEqual({
+      g: [path.join('fruits', 'a', 'package.json'), H.PACKAGE],
+    });
+    expect(data.map.get('Other')).toEqual({
+      g: [path.join('fruits', 'b', 'package.json'), H.PACKAGE],
+    });
+  });
+
   describe('duplicate modules', () => {
     beforeEach(async () => {
       mockFs[path.join('/', 'project', 'fruits', 'another', 'Strawberry.js')] =

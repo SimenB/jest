@@ -40,6 +40,38 @@ function joinDependencies(dependencies: Array<string>): string {
     : joined;
 }
 
+// A removed file is gone from `files`, and a changed file can have another
+// haste name. A name that one file is left with is no collision.
+function pruneDuplicates(hasteMap: InternalHasteMap, map: ModuleMapData): void {
+  for (const [moduleName, duplicatesByPlatform] of hasteMap.duplicates) {
+    for (const [platform, duplicatePaths] of duplicatesByPlatform) {
+      for (const relativeFilePath of duplicatePaths.keys()) {
+        if (hasteMap.files.get(relativeFilePath)?.[H.ID] !== moduleName) {
+          duplicatePaths.delete(relativeFilePath);
+        }
+      }
+      if (duplicatePaths.size > 1) {
+        continue;
+      }
+
+      duplicatesByPlatform.delete(platform);
+      const [uniqueModule] = duplicatePaths;
+      if (!uniqueModule) {
+        continue;
+      }
+      let moduleMap = map.get(moduleName);
+      if (!moduleMap) {
+        moduleMap = Object.create(null) as ModuleMapItem;
+        map.set(moduleName, moduleMap);
+      }
+      moduleMap[platform] = uniqueModule;
+    }
+    if (duplicatesByPlatform.size === 0) {
+      hasteMap.duplicates.delete(moduleName);
+    }
+  }
+}
+
 type HasteWorker = typeof import('../worker');
 type WorkerOptions = {forceInBand: boolean};
 
@@ -321,26 +353,23 @@ export class FileProcessor {
       .then(workerReply, workerError);
   }
 
-  buildHasteMap(
-    data: {
-      removedFiles: FileData;
-      changedFiles?: FileData;
-      hasteMap: InternalHasteMap;
-    },
-    recoverDuplicates: (
-      hasteMap: InternalHasteMap,
-      relativeFilePath: string,
-      moduleName: string,
-    ) => void,
-  ): Promise<InternalHasteMap> {
+  buildHasteMap(data: {
+    removedFiles: FileData;
+    changedFiles?: FileData;
+    hasteMap: InternalHasteMap;
+  }): Promise<InternalHasteMap> {
     const {removedFiles, changedFiles, hasteMap} = data;
 
-    // If any files were removed or we did not track what files changed, process
-    // every file looking for changes. Otherwise, process only changed files.
+    // A changed file arrives without its old haste name, so `map` and `mocks`
+    // are derived again from every file unless the crawler reports no change.
     let map: ModuleMapData;
     let mocks: MockData;
     let filesToProcess: FileData;
-    if (changedFiles === undefined || removedFiles.size > 0) {
+    const hasChanges =
+      changedFiles === undefined ||
+      changedFiles.size > 0 ||
+      removedFiles.size > 0;
+    if (hasChanges) {
       map = new Map();
       mocks = new Map();
       // Re-derived along with `mocks` below; keeping the old entries would let a
@@ -351,10 +380,6 @@ export class FileProcessor {
       map = hasteMap.map;
       mocks = hasteMap.mocks;
       filesToProcess = changedFiles;
-    }
-
-    for (const [relativeFilePath, fileMetadata] of removedFiles) {
-      recoverDuplicates(hasteMap, relativeFilePath, fileMetadata[H.ID]);
     }
 
     // Custom modules can be slow or have side effects, so they stay in workers.
@@ -404,6 +429,9 @@ export class FileProcessor {
     return Promise.all(promises).then(
       () => {
         this._workerPool.end();
+        if (hasChanges) {
+          pruneDuplicates(hasteMap, map);
+        }
         hasteMap.map = map;
         hasteMap.mocks = mocks;
         return hasteMap;
