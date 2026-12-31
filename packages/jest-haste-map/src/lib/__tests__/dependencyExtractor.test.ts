@@ -47,6 +47,35 @@ describe('dependencyExtractor', () => {
     expect(extractor.extract(code)).toEqual(new Set());
   });
 
+  it('should not take a comment marker inside a string for a comment', () => {
+    const code = `
+      const glob = 'src/*.js';
+      const dep1 = require('dep1');
+      const url = "https://example.com"; const dep2 = require('dep2');
+      const template = \`
+        /* \${glob}
+      \`;
+      const dep3 = require('dep3');
+      const escaped = 'it\\'s /* fine'; const dep4 = require('dep4');
+      /* require('ignore-block-comment'); */
+      // require('ignore-line-comment');
+    `;
+    expect(extractor.extract(code)).toEqual(
+      new Set(['dep1', 'dep2', 'dep3', 'dep4']),
+    );
+  });
+
+  it('should not take a quote inside a comment for a string', () => {
+    const code = `
+      // don't require('ignore-line-comment');
+      const dep1 = require('dep1'); /* it's
+        require('ignore-block-comment');
+      */
+      const dep2 = require('dep2');
+    `;
+    expect(extractor.extract(code)).toEqual(new Set(['dep1', 'dep2']));
+  });
+
   it('should extract dependencies from `import` statements', () => {
     const code = `
       // Good

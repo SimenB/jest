@@ -35,8 +35,10 @@ function functionCallStart(...names: Array<string>) {
   ];
 }
 
-const BLOCK_COMMENT_RE = /\/\*[\s\S]*?\*\//g;
-const LINE_COMMENT_RE = /\/\/.*/g;
+// Whichever starts first wins, so `//` and `/*` in a string start no comment.
+// A string is captured, and a comment is not.
+const STRING_OR_COMMENT_RE =
+  /("[^"\\\n\r]*(?:\\[\s\S][^"\\\n\r]*)*"|'[^'\\\n\r]*(?:\\[\s\S][^'\\\n\r]*)*'|`[^`\\]*(?:\\[\s\S][^`\\]*)*`)|\/\*[\s\S]*?\*\/|\/\/.*/g;
 
 const REQUIRE_OR_DYNAMIC_IMPORT_RE = createRegExp(
   [
@@ -70,21 +72,28 @@ const JEST_EXTENSIONS_RE = createRegExp(
   'g',
 );
 
+function addDependencies(
+  dependencies: Set<string>,
+  code: string,
+  pattern: RegExp,
+): void {
+  for (const match of code.matchAll(pattern)) {
+    dependencies.add(match[2]);
+  }
+}
+
 export const extractor: DependencyExtractor = {
   extract(code) {
     const dependencies = new Set<string>();
+    const withoutComments = code.replaceAll(STRING_OR_COMMENT_RE, '$1');
 
-    const addDependency = (match: string, _: string, dep: string) => {
-      dependencies.add(dep);
-      return match;
-    };
-
-    code
-      .replaceAll(BLOCK_COMMENT_RE, '')
-      .replaceAll(LINE_COMMENT_RE, '')
-      .replace(IMPORT_OR_EXPORT_RE, addDependency)
-      .replace(REQUIRE_OR_DYNAMIC_IMPORT_RE, addDependency)
-      .replace(JEST_EXTENSIONS_RE, addDependency);
+    addDependencies(dependencies, withoutComments, IMPORT_OR_EXPORT_RE);
+    addDependencies(
+      dependencies,
+      withoutComments,
+      REQUIRE_OR_DYNAMIC_IMPORT_RE,
+    );
+    addDependencies(dependencies, withoutComments, JEST_EXTENSIONS_RE);
 
     return dependencies;
   },
