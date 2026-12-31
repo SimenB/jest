@@ -11,6 +11,9 @@ import * as path from 'node:path';
 import type {Config} from '@jest/types';
 import Runtime from 'jest-runtime';
 import {runCLI} from '../cli';
+import getChangedFilesPromise from '../getChangedFilesPromise';
+
+jest.mock('../getChangedFilesPromise');
 
 describe('runCLI with several projects', () => {
   let directory: string;
@@ -138,4 +141,35 @@ describe('runCLI with several projects', () => {
       createHasteMap.mock.calls.map(([, options]) => options?.resetCache),
     ).toEqual([true, false]);
   });
+});
+
+test('runCLI exits for a failed VCS command before the haste map is built', async () => {
+  const exited = Promise.withResolvers<unknown>();
+  const consoleError = jest
+    .spyOn(console, 'error')
+    .mockImplementation(() => {});
+  const processExit = jest
+    .spyOn(process, 'exit')
+    .mockImplementation((code => exited.resolve(code)) as typeof process.exit);
+  const createHasteMap = jest
+    .spyOn(Runtime, 'createHasteMap')
+    .mockReturnValue(Promise.withResolvers<never>().promise);
+  jest
+    .mocked(getChangedFilesPromise)
+    .mockReturnValueOnce(
+      Promise.resolve({kind: 'changed-files-failed', message: 'bad revision'}),
+    );
+
+  try {
+    void runCLI({$0: '', _: [], config: '{}'}, [__dirname]);
+
+    await expect(exited.promise).resolves.toBe(1);
+    expect(consoleError).toHaveBeenCalledWith(
+      expect.stringContaining('bad revision'),
+    );
+  } finally {
+    consoleError.mockRestore();
+    processExit.mockRestore();
+    createHasteMap.mockRestore();
+  }
 });

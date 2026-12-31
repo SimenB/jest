@@ -25,7 +25,7 @@ import {
 } from '@jest/test-result';
 import type TestSequencer from '@jest/test-sequencer';
 import type {Config} from '@jest/types';
-import type {ChangedFiles, ChangedFilesPromise} from 'jest-changed-files';
+import type {ChangedFiles} from 'jest-changed-files';
 import Resolver from 'jest-resolve';
 import {requireOrImportModule, tryRealpath} from 'jest-util';
 import {JestHook, type JestHookEmitter, type TestWatcher} from 'jest-watcher';
@@ -43,7 +43,12 @@ import getNoTestsFoundMessage from './getNoTestsFoundMessage';
 import exitAndWait from './lib/exitAndWait';
 import serializeToJSON from './lib/serializeToJSON';
 import runGlobalHook from './runGlobalHook';
-import type {Filter, RunOutcome, TestRunData} from './types';
+import type {
+  ChangedFilesResult,
+  Filter,
+  RunOutcome,
+  TestRunData,
+} from './types';
 
 export const printCollectedTestTree = (
   testResults: Array<AssertionResult>,
@@ -242,7 +247,7 @@ export default async function runJest({
   testWatcher: TestWatcher;
   jestHooks?: JestHookEmitter;
   startRun: (globalConfig: Config.GlobalConfig) => void;
-  changedFilesPromise?: ChangedFilesPromise;
+  changedFilesPromise?: Promise<ChangedFilesResult>;
   onComplete?: (testResults: AggregatedResult) => void;
   failedTestsCache?: FailedTestsCache;
   filter?: Filter;
@@ -257,11 +262,16 @@ export default async function runJest({
   const sequencer = new Sequencer({contexts, globalConfig});
   let allTests: Array<Test> = [];
 
+  const changedFilesInfo = await changedFilesPromise;
+  if (changedFilesInfo && 'kind' in changedFilesInfo) {
+    return changedFilesInfo;
+  }
+
   if (
-    changedFilesPromise &&
+    changedFilesInfo &&
     (globalConfig.watch || !globalConfig.passWithNoTests)
   ) {
-    const {repos} = await changedFilesPromise;
+    const {repos} = changedFilesInfo;
 
     const noSCM = (
       Object.keys(repos) as Array<keyof ChangedFiles['repos']>
@@ -288,7 +298,7 @@ export default async function runJest({
         globalConfig,
         context.config,
         searchSource,
-        changedFilesPromise && (await changedFilesPromise),
+        changedFilesInfo,
         jestHooks,
         filter,
       );
@@ -426,8 +436,7 @@ export default async function runJest({
   let changedFiles: TestSchedulerContext['changedFiles'];
   let sourcesRelatedToTestsInChangedFiles: TestSchedulerContext['sourcesRelatedToTestsInChangedFiles'];
 
-  if (changedFilesPromise) {
-    const changedFilesInfo = await changedFilesPromise;
+  if (changedFilesInfo) {
     if (changedFilesInfo.changedFiles) {
       changedFiles = changedFilesInfo.changedFiles;
       const relatedFiles = await Promise.all(
