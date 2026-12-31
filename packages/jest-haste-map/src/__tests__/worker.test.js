@@ -30,6 +30,10 @@ jest.mock('graceful-fs', () => {
     [path.join('/project', 'fruits', 'apple.png')]: Buffer.from([
       137, 80, 78, 71, 13, 10, 26, 10,
     ]),
+    [path.join('/project', 'fruits', 'latin1.js')]: Buffer.from(
+      "require('Caf\u00E9');",
+      'latin1',
+    ),
     [path.join('/project', 'package.json')]: `
         {
           "name": "haste-package",
@@ -42,7 +46,9 @@ jest.mock('graceful-fs', () => {
     ...jest.createMockFromModule('graceful-fs'),
     readFileSync: jest.fn((path, options) => {
       if (mockFs[path]) {
-        return options === 'utf8' ? mockFs[path] : Buffer.from(mockFs[path]);
+        return options === 'utf8'
+          ? mockFs[path].toString()
+          : Buffer.from(mockFs[path]);
       }
 
       throw new Error(`Cannot read path '${path}'.`);
@@ -182,6 +188,19 @@ describe('worker', () => {
     await expect(
       getSha1({computeSha1: true, filePath: '/i/dont/exist.js', rootDir}),
     ).rejects.toThrow("Cannot read path '/i/dont/exist.js'.");
+  });
+
+  it('computes the SHA-1 of the bytes of a file that it also reads as text', async () => {
+    const filePath = path.join('/project', 'fruits', 'latin1.js');
+
+    const {sha1} = await worker({
+      computeDependencies: true,
+      computeSha1: true,
+      filePath,
+      rootDir,
+    });
+
+    expect(sha1).toBe('e699c550d0cb90060406a92cabb7b786942c84cd');
   });
 
   it('avoids computing dependencies if not requested and Haste does not need it', async () => {

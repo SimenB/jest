@@ -21,7 +21,7 @@ import type {
 
 const PACKAGE_JSON = `${path.sep}package.json`;
 
-function sha1hex(content: string | Buffer): string {
+function sha1hex(content: Buffer): string {
   return createHash('sha1').update(content).digest('hex');
 }
 
@@ -30,6 +30,7 @@ export async function worker(data: WorkerMessage): Promise<WorkerMetadata> {
     ? require(data.hasteImplModulePath)
     : null;
 
+  let bytes: Buffer | undefined;
   let content: string | undefined;
   let dependencies: WorkerMetadata['dependencies'];
   let id: WorkerMetadata['id'];
@@ -38,11 +39,13 @@ export async function worker(data: WorkerMessage): Promise<WorkerMetadata> {
 
   const {computeDependencies, computeSha1, rootDir, filePath} = data;
 
-  const getContent = (): string => {
-    if (content === undefined) {
-      content = fs.readFileSync(filePath, 'utf8');
-    }
+  const getBytes = (): Buffer => {
+    bytes ??= fs.readFileSync(filePath);
+    return bytes;
+  };
 
+  const getContent = (): string => {
+    content ??= getBytes().toString('utf8');
     return content;
   };
 
@@ -92,7 +95,7 @@ export async function worker(data: WorkerMessage): Promise<WorkerMetadata> {
 
   // If a SHA-1 is requested on update, compute it.
   if (computeSha1) {
-    sha1 = sha1hex(content || fs.readFileSync(filePath));
+    sha1 = sha1hex(getBytes());
   }
 
   return {dependencies, id, module, sha1};

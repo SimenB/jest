@@ -789,7 +789,6 @@ describe('HasteMap', () => {
     expect(data.files.get(path.join('video', 'video.mp4'))).toBeDefined();
     expect(fs.readFileSync).not.toHaveBeenCalledWith(
       path.join('video', 'video.mp4'),
-      'utf8',
     );
   });
 
@@ -1198,7 +1197,6 @@ describe('HasteMap', () => {
     }
     expect(fs.readFileSync).toHaveBeenCalledWith(
       path.join('/', 'project', 'fruits', 'Banana.js'),
-      'utf8',
     );
 
     expect(useBuitinsInContext(data.clocks)).toEqual(mockClocks);
