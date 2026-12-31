@@ -40,7 +40,6 @@ import collectNodeHandles, {
   type HandleCollectionResult,
 } from './collectHandles';
 import getNoTestsFoundMessage from './getNoTestsFoundMessage';
-import exitAndWait from './lib/exitAndWait';
 import serializeToJSON from './lib/serializeToJSON';
 import runGlobalHook from './runGlobalHook';
 import type {
@@ -502,7 +501,7 @@ export default async function runJest({
   }
 
   if (bailed) {
-    return exitAndWait(globalConfig.testFailureExitCode);
+    return {kind: 'bailed', results};
   }
 
   // A `testResultsProcessor` can replace the results.
