@@ -1,0 +1,12 @@
+{
+  "jest": {
+    "projects": [
+      "<rootDir>/packages/plain",
+      "<rootDir>/packages/typed"
+    ],
+    "reporters": [
+      "default",
+      "<rootDir>/reporter.js"
+    ]
+  }
+}

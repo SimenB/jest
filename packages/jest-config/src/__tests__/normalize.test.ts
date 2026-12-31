@@ -2718,6 +2718,123 @@ describe('shards', () => {
 
     expect(options.shard).toEqual({shardCount: 2, shardIndex: 1});
   });
+
+  it.each([
+    [{saveShard: '', shard: '1/2'}, {saveShard: ['results']}],
+    [{saveShard: true, shard: '1/2'}, {saveShard: ['results']}],
+    [{saveShard: ['', 'results'], shard: '1/2'}, {saveShard: ['results']}],
+    [{saveShard: 'results', shard: '1/2'}, {saveShard: ['results']}],
+    [
+      {collectCoverage: true, saveShard: ['results', 'results'], shard: '1/2'},
+      {saveShard: ['results']},
+    ],
+    [{mergeShards: true}, {replay: true}],
+  ])('normalizes %j', async (argv, expected) => {
+    const {options} = await normalize({rootDir: '/root/'}, argv as Config.Argv);
+
+    expect(options).toMatchObject({
+      ...expected,
+      shardDirectory: path.resolve('/root/jest-shards'),
+    });
+  });
+
+  it.each([false, []])(
+    'saves nothing with `saveShard: %j`',
+    async saveShard => {
+      const {options} = await normalize({rootDir: '/root/'}, {
+        saveShard,
+      } as unknown as Config.Argv);
+
+      expect(options.saveShard).toEqual([]);
+      expect(options.shardDirectory).toBeUndefined();
+    },
+  );
+
+  it('resolves `shardDirectory` from `rootDir`', async () => {
+    const {options} = await normalize({rootDir: '/root/'}, {
+      mergeShards: true,
+      shardDirectory: '<rootDir>/saved',
+    } as Config.Argv);
+
+    expect(options.shardDirectory).toBe(path.resolve('/root/saved'));
+  });
+
+  it.each([
+    [{saveShard: ''}, 'The --saveShard option requires --shard'],
+    [
+      {saveShard: 'a.test.js', shard: '1/2'},
+      'takes no value or "results", but received "a.test.js"',
+    ],
+    [
+      {saveShard: ['results', false], shard: '1/2'},
+      'Both --saveShard and --no-saveShard were specified',
+    ],
+    [
+      {saveShard: ['results', 'coverage'], shard: '1/2'},
+      'The --saveShard option does not support coverage yet',
+    ],
+    [
+      {shard: '1/2', shardDirectory: 'saved'},
+      'The --shardDirectory option requires --saveShard or --mergeShards',
+    ],
+    [
+      {collectCoverage: true, saveShard: '', shard: '1/2'},
+      'The --saveShard option does not support coverage yet',
+    ],
+    [
+      {collectCoverage: true, mergeShards: true},
+      'The --mergeShards option does not support coverage yet',
+    ],
+    [
+      {mergeShards: true, shard: '1/2'},
+      'Both --mergeShards and --shard were specified',
+    ],
+  ])('rejects %j', async (argv, message) => {
+    await expect(
+      normalize({rootDir: '/root/'}, argv as Config.Argv),
+    ).rejects.toThrow(message);
+  });
+
+  it.each(['watch', 'watchAll', 'listTests', 'collectTests'])(
+    'rejects --%s when shards are saved or merged',
+    async key => {
+      await expect(
+        normalize({rootDir: '/root/'}, {
+          [key]: true,
+          mergeShards: true,
+        } as unknown as Config.Argv),
+      ).rejects.toThrow(`Both --mergeShards and \`${key}\` were specified`);
+      await expect(
+        normalize({rootDir: '/root/'}, {
+          [key]: true,
+          saveShard: '',
+          shard: '1/2',
+        } as unknown as Config.Argv),
+      ).rejects.toThrow(`Both --saveShard and \`${key}\` were specified`);
+    },
+  );
+
+  it('rejects `watchAll` in the config', async () => {
+    await expect(
+      normalize({rootDir: '/root/', watchAll: true}, {
+        mergeShards: true,
+      } as Config.Argv),
+    ).rejects.toThrow('Both --mergeShards and `watchAll` were specified');
+  });
+
+  it('ignores `watchAll` in the config of a project', async () => {
+    jest.mocked(console.warn).mockImplementation(() => {});
+
+    await expect(
+      normalize(
+        {rootDir: '/root/', watchAll: true} as Config.InitialOptions,
+        {mergeShards: true} as Config.Argv,
+        null,
+        0,
+        true,
+      ),
+    ).resolves.toBeDefined();
+  });
 });
 
 describe('logs a deprecation warning', () => {

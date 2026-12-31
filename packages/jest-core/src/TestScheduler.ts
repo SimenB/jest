@@ -99,6 +99,14 @@ export async function createTestScheduler(
   );
 }
 
+export const createTestSchedulerForEvents = (
+  globalConfig: Config.GlobalConfig,
+  context: TestSchedulerContext,
+  eventSource: TestEventSource,
+  projectConfigs: ReadonlyArray<Config.ProjectConfig>,
+): TestScheduler =>
+  new TestScheduler(globalConfig, context, eventSource, projectConfigs);
+
 class TestScheduler {
   private readonly _context: TestSchedulerContext;
   private readonly _dispatcher: ReporterDispatcher;
@@ -155,12 +163,20 @@ class TestScheduler {
       }
     }
 
+    const {recordedRun} = this._eventSource;
     const aggregatedResults = createAggregatedResults(tests.length);
-    const estimatedTime = Math.ceil(
-      getEstimatedTime(timings, this._globalConfig.maxWorkers) / 1000,
-    );
+    if (recordedRun) {
+      aggregatedResults.startTime = recordedRun.startTime;
+    }
+    const estimatedTime = recordedRun
+      ? 0
+      : Math.ceil(
+          getEstimatedTime(timings, this._globalConfig.maxWorkers) / 1000,
+        );
 
-    const runInBand = shouldRunInBand(tests, timings, this._globalConfig);
+    const runInBand =
+      recordedRun !== undefined ||
+      shouldRunInBand(tests, timings, this._globalConfig);
 
     const {bail} = this._globalConfig;
     let bailRun: Promise<void> | undefined;
@@ -301,7 +317,7 @@ class TestScheduler {
       return reportResult(test, testResult);
     };
 
-    const updateSnapshotState = async () => {
+    const removeObsoleteSnapshotFiles = async () => {
       const contextsWithSnapshotResolvers = await Promise.all(
         [...testContexts].map(
           async context =>
@@ -309,20 +325,26 @@ class TestScheduler {
         ),
       );
 
-      for (const [context, snapshotResolver] of contextsWithSnapshotResolvers) {
-        const status = cleanupSnapshots(
-          context.hasteFS,
-          this._globalConfig.updateSnapshot,
-          snapshotResolver,
-          context.config.testPathIgnorePatterns,
-        );
+      return contextsWithSnapshotResolvers.flatMap(
+        ([context, snapshotResolver]) =>
+          cleanupSnapshots(
+            context.hasteFS,
+            this._globalConfig.updateSnapshot,
+            snapshotResolver,
+            context.config.testPathIgnorePatterns,
+          ).filesRemovedList,
+      );
+    };
 
-        aggregatedResults.snapshot.filesRemoved += status.filesRemoved;
-        aggregatedResults.snapshot.filesRemovedList = [
-          ...(aggregatedResults.snapshot.filesRemovedList || []),
-          ...status.filesRemovedList,
-        ];
-      }
+    const updateSnapshotState = async () => {
+      const filesRemovedList = recordedRun
+        ? recordedRun.removedSnapshotFiles
+        : await removeObsoleteSnapshotFiles();
+      aggregatedResults.snapshot.filesRemoved += filesRemovedList.length;
+      aggregatedResults.snapshot.filesRemovedList = [
+        ...(aggregatedResults.snapshot.filesRemovedList || []),
+        ...filesRemovedList,
+      ];
       const updateAll = this._globalConfig.updateSnapshot === 'all';
       aggregatedResults.snapshot.didUpdate = updateAll;
       aggregatedResults.snapshot.failure = !!(
@@ -342,14 +364,15 @@ class TestScheduler {
       await this._eventSource.run(
         tests,
         {
-          onTestCaseResult: (test, testCaseResult) => {
+          onRecordedTestFileResult: reportResult,
+          onTestCaseResult: async (test, testCaseResult) => {
             if (!isBailReported) {
-              this._dispatcher.onTestCaseResult(test, testCaseResult);
+              await this._dispatcher.onTestCaseResult(test, testCaseResult);
             }
           },
-          onTestCaseStart: (test, testCaseStartInfo) => {
+          onTestCaseStart: async (test, testCaseStartInfo) => {
             if (!isBailReported) {
-              this._dispatcher.onTestCaseStart(test, testCaseStartInfo);
+              await this._dispatcher.onTestCaseStart(test, testCaseStartInfo);
             }
           },
           onTestFileFailure: onFailure,
@@ -469,7 +492,13 @@ class TestScheduler {
     }
 
     if (summaryOptions != null) {
-      this.addReporter(new SummaryReporter(this._globalConfig, summaryOptions));
+      this.addReporter(
+        new SummaryReporter(
+          this._globalConfig,
+          summaryOptions,
+          this._eventSource.recordedRun?.summary,
+        ),
+      );
     }
   }
 

@@ -23,13 +23,16 @@ import type TestSequencer from '@jest/test-sequencer';
 import type {Config} from '@jest/types';
 import type {ChangedFiles} from 'jest-changed-files';
 import Resolver from 'jest-resolve';
-import {requireOrImportModule} from 'jest-util';
+import {preRunMessage, requireOrImportModule} from 'jest-util';
 import {JestHook, type JestHookEmitter, type TestWatcher} from 'jest-watcher';
 import type FailedTestsCache from './FailedTestsCache';
+import ReplayEvents from './ReplayEvents';
+import RunRecorder from './RunRecorder';
 import SearchSource from './SearchSource';
 import {
   type TestSchedulerContext,
   createTestScheduler,
+  createTestSchedulerForEvents,
   hasBailed,
 } from './TestScheduler';
 import collectNodeHandles, {
@@ -37,7 +40,15 @@ import collectNodeHandles, {
 } from './collectHandles';
 import getNoTestsFoundMessage from './getNoTestsFoundMessage';
 import {RunErrors, printRunError} from './lib/runErrors';
+import {RecordedRunError} from './readRun';
 import runGlobalHook from './runGlobalHook';
+import type {RunPart} from './runRecord';
+import {
+  type MergedShards,
+  describeShard,
+  getShardFile,
+  readShards,
+} from './shards';
 import type {
   ChangedFilesResult,
   Filter,
@@ -171,21 +182,17 @@ type ProcessResultOptions = Pick<
   Config.GlobalConfig,
   'testResultsProcessor'
 > & {
-  collectHandles?: HandleCollectionResult;
   onComplete?: (result: AggregatedResult) => void;
+  openHandles?: Array<Error>;
 };
 
 const processResults = async (
   runResults: AggregatedResult,
   options: ProcessResultOptions,
 ): Promise<AggregatedResult> => {
-  const {onComplete, testResultsProcessor, collectHandles} = options;
+  const {onComplete, testResultsProcessor, openHandles = []} = options;
 
-  if (collectHandles) {
-    runResults.openHandles = await collectHandles();
-  } else {
-    runResults.openHandles = [];
-  }
+  runResults.openHandles = openHandles;
 
   if (testResultsProcessor) {
     const processor =
@@ -202,19 +209,7 @@ const testSchedulerContext: TestSchedulerContext = {
   previousSuccess: true,
 };
 
-export default async function runJest({
-  contexts,
-  globalConfig,
-  outputStream,
-  testWatcher,
-  jestHooks = new JestHook().getEmitter(),
-  startRun,
-  changedFilesPromise,
-  onComplete,
-  failedTestsCache,
-  filter,
-  printError = printRunError,
-}: {
+type RunJestOptions = {
   globalConfig: Config.GlobalConfig;
   contexts: Array<TestContext>;
   outputStream: WriteStream;
@@ -226,12 +221,121 @@ export default async function runJest({
   failedTestsCache?: FailedTestsCache;
   filter?: Filter;
   printError?: (error: unknown) => void;
-}): Promise<RunOutcome> {
-  const errors = new RunErrors(printError);
+};
 
+const withVerboseForSingleTest = (
+  globalConfig: Config.GlobalConfig,
+  tests: Array<Test>,
+): Config.GlobalConfig =>
+  tests.length === 1 &&
+  globalConfig.silent !== true &&
+  globalConfig.verbose !== false
+    ? Object.freeze({...globalConfig, verbose: true})
+    : globalConfig;
+
+async function replayShards({
+  contexts,
+  globalConfig,
+  onComplete,
+  outputStream,
+  startRun,
+  testWatcher,
+}: RunJestOptions): Promise<RunOutcome> {
+  preRunMessage.remove(outputStream);
+
+  let mergedShards: MergedShards;
+  try {
+    mergedShards = await readShards(globalConfig, contexts);
+  } catch (error) {
+    if (error instanceof RecordedRunError) {
+      return {kind: 'replay-failed', message: error.message};
+    }
+    throw error;
+  }
+  const {bailMessage, joinedRuns, message, summary} = mergedShards;
+  const {
+    changedFiles,
+    openHandles,
+    sourcesRelatedToTestsInChangedFiles,
+    tests,
+  } = joinedRuns;
+
+  const outputConsole = new CustomConsole(outputStream, outputStream);
+  outputConsole.log(message);
+
+  const scheduler = createTestSchedulerForEvents(
+    withVerboseForSingleTest(mergedShards.globalConfig, tests),
+    {
+      startRun,
+      ...testSchedulerContext,
+      changedFiles,
+      sourcesRelatedToTestsInChangedFiles,
+    },
+    new ReplayEvents({
+      contexts,
+      joinedRuns,
+      silent: globalConfig.silent,
+      summary,
+    }),
+    contexts.map(({config}) => config),
+  );
+  const results = await scheduler.scheduleTests(tests, testWatcher);
+
+  if (bailMessage) {
+    outputConsole.log(chalk.yellow(bailMessage));
+  }
+
+  return {
+    kind: 'completed',
+    results: await processResults(results, {
+      onComplete,
+      openHandles,
+      testResultsProcessor: globalConfig.testResultsProcessor,
+    }),
+  };
+}
+
+export default async function runJest(
+  options: RunJestOptions,
+): Promise<RunOutcome> {
   // Clear cache for required modules - there might be different resolutions
   // from Jest's config loading to running the tests
   Resolver.clearDefaultResolverCache();
+
+  const {contexts, globalConfig} = options;
+  if (globalConfig.replay) {
+    return replayShards(options);
+  }
+
+  const recorder = globalConfig.saveShard?.includes('results')
+    ? new RunRecorder({
+        contexts,
+        filePath: getShardFile(globalConfig),
+        globalConfig,
+      })
+    : undefined;
+  try {
+    return await runTests({...options, recorder});
+  } finally {
+    recorder?.discard();
+  }
+}
+
+async function runTests({
+  contexts,
+  globalConfig,
+  outputStream,
+  testWatcher,
+  jestHooks = new JestHook().getEmitter(),
+  startRun,
+  changedFilesPromise,
+  onComplete,
+  failedTestsCache,
+  filter,
+  printError = printRunError,
+  recorder,
+}: RunJestOptions & {recorder?: RunRecorder}): Promise<RunOutcome> {
+  const errors = new RunErrors(printError);
 
   const Sequencer: typeof TestSequencer = await requireOrImportModule(
     globalConfig.testSequencer,
@@ -279,13 +383,23 @@ export default async function runJest({
   );
   performance.mark('jest/getTestPaths:end');
 
+  let part: RunPart | undefined;
   if (globalConfig.shard) {
     if (typeof sequencer.shard !== 'function') {
       throw new TypeError(
         `Shard ${globalConfig.shard.shardIndex}/${globalConfig.shard.shardCount} requested, but test sequencer ${Sequencer.name} in ${globalConfig.testSequencer} has no shard method.`,
       );
     }
-    allTests = await sequencer.shard(allTests, globalConfig.shard);
+    // A custom sequencer can change the list that it gets.
+    const testsBeforeSplit = [...allTests];
+    const shardTests = await sequencer.shard(allTests, globalConfig.shard);
+    if (recorder) {
+      part = describeShard(globalConfig, contexts, {
+        allTests: testsBeforeSplit,
+        shardTests,
+      });
+    }
+    allTests = shardTests;
   }
 
   allTests = await sequencer.sort(allTests);
@@ -361,16 +475,13 @@ export default async function runJest({
     }
 
     new CustomConsole(outputStream, outputStream).log(noTestsFoundMessage);
-  } else if (
-    allTests.length === 1 &&
-    globalConfig.silent !== true &&
-    globalConfig.verbose !== false
-  ) {
-    const newConfig: Config.GlobalConfig = {...globalConfig, verbose: true};
-    globalConfig = Object.freeze(newConfig);
   }
 
-  let collectHandles;
+  globalConfig = withVerboseForSingleTest(globalConfig, allTests);
+
+  recorder?.open();
+
+  let collectHandles: HandleCollectionResult | undefined;
 
   if (globalConfig.detectOpenHandles) {
     collectHandles = collectNodeHandles();
@@ -424,6 +535,15 @@ export default async function runJest({
       contexts.map(({config}) => config),
     );
 
+    if (recorder) {
+      recorder.start(allTests, {
+        changedFiles,
+        part,
+        sourcesRelatedToTestsInChangedFiles,
+      });
+      scheduler.addReporter(recorder);
+    }
+
     performance.mark('jest/scheduleAndRun:start', {
       detail: {numTests: allTests.length},
     });
@@ -466,16 +586,23 @@ export default async function runJest({
   errors.throwFirst();
 
   if (bailed) {
+    await recorder?.commit({ending: 'bailed', openHandles: []});
     return {kind: 'bailed', results};
   }
 
   // A `testResultsProcessor` can replace the results.
   const {wasInterrupted} = results;
+  const openHandles = await collectHandles?.();
+
+  await recorder?.commit({
+    ending: wasInterrupted ? 'interrupted' : 'completed',
+    openHandles: openHandles ?? [],
+  });
 
   performance.mark('jest/processResults:start');
   const processedResults = await processResults(results, {
-    collectHandles,
     onComplete,
+    openHandles,
     testResultsProcessor: globalConfig.testResultsProcessor,
   });
   performance.mark('jest/processResults:end');

@@ -58,4 +58,5 @@ export type RunOutcome =
   | {kind: 'interrupted'; results: AggregatedResult}
   | {kind: 'listed'; testPaths: Array<string>}
   | {kind: 'no-repository'; message: string}
-  | {kind: 'no-tests'; message: string};
+  | {kind: 'no-tests'; message: string}
+  | {kind: 'replay-failed'; message: string};

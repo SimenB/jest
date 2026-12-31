@@ -306,6 +306,60 @@ Alias: `-w`. Specifies the maximum number of workers the worker-pool will spawn 
 
 For environments with variable CPUs available, you can use percentage based configuration: `--maxWorkers=50%`
 
+### `--mergeShards`
+
+Merges the test results that were saved with [`--saveShard`](#--saveshardresults), instead of running tests. Jest prints the results of all shards, and calls the reporters once for all of them:
+
+```bash
+jest --mergeShards
+```
+
+This is an **experimental feature**. Its flags and checks can change in a minor release.
+
+Put the files of all shards into one directory first, by default `<rootDir>/jest-shards`. They can also be in subdirectories of it. Use [`--shardDirectory`](#--sharddirectorypath) for another directory.
+
+The command exits with an error if a test failed in one of the shards, if a shard is missing, or if the shards do not belong together, for example because they were split from different lists of tests or ran with a different [`--testNamePattern`](#--testnamepatternregex).
+
+Run it in a checkout of the same commit, with the same config and the same version of Jest as the shards. The checkout has to be in the same directory as on the machines that ran the shards. If your config turns coverage on, add `--coverage=false`. Flags that select projects, such as `--selectProjects`, have to be repeated. The summary and the reporters get the selection of tests of the shards, such as test paths and `--testNamePattern`. Those flags, and `--updateSnapshot`, have no effect on the merge itself. [`globalSetup`](Configuration.md#globalsetup-string) and [`globalTeardown`](Configuration.md#globalteardown-string) do not run. The time in the summary is that of the slowest shard.
+
+If the directory can contain files of an earlier run, such as on your own machine, empty it before you run the shards. A shard that fails before it finds its tests, for example because of an error in the config, does not remove its old file.
+
+Do not merge shards from untrusted code, such as a pull request from a fork, in a job that has access to secrets. A manipulated shard can make the output include lines of any file that the job can read.
+
+The merge has to run even if a shard failed. For example with GitHub Actions:
+
+```yaml
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci
+      - run: npx jest --shard=${{ matrix.shard }}/3 --saveShard
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: jest-shard-${{ matrix.shard }}
+          path: jest-shards
+
+  merge:
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          path: jest-shards
+          pattern: jest-shard-*
+      - run: npx jest --mergeShards
+```
+
 ### `--noStackTrace`
 
 Disables stack trace in test results output.
@@ -426,6 +480,32 @@ The default regex matching works fine on small runs, but becomes slow if provide
 
 :::
 
+### `--saveShard[=results]`
+
+Saves the test results of a [`--shard`](#--shard) run to a file, so that [`--mergeShards`](#--mergeshards) can merge all shards afterwards. It does not support coverage yet. If the run collects coverage, use `--saveShard=results` to save only the test results. Each shard then checks [`coverageThreshold`](Configuration.md#coveragethreshold-object) against its own coverage, and the merge neither shows coverage nor checks the threshold.
+
+```bash
+# on each machine
+jest --shard=1/3 --saveShard
+
+# once, with the files of all shards
+jest --mergeShards
+```
+
+This is an **experimental feature**, see [`--mergeShards`](#--mergeshards).
+
+Do not put a test path directly after `--saveShard`, because it would be read as the value of the option. Write `jest src --shard=1/3 --saveShard` instead.
+
+The file is compressed, and is written to `<rootDir>/jest-shards`, for example as `shard-1-3.jsonl.gz`, or to [`--shardDirectory`](#--sharddirectorypath). Add the directory to `.gitignore`. Its format is private to Jest, and only the version that saved it can read it.
+
+A shard with failed tests is saved too, and still exits with an error. If [`--bail`](#--bailn) stops a shard, the results up to then are saved, and the merge names that shard. A shard is not saved if the run itself ends with an error, for example in [`globalTeardown`](Configuration.md#globalteardown-string) or a reporter, even if all its tests passed. A shard that finds no tests is only saved if that is not an error, for example with [`--passWithNoTests`](#--passwithnotests) or [`--onlyChanged`](#--onlychanged).
+
+:::note
+
+Reporters and the [`testResultsProcessor`](Configuration.md#testresultsprocessor-string) run in every shard and again in the merge, so an upload or an annotation happens twice unless you use other reporters for the shards. In the merge, `startTime` is that of the earliest shard, and `seed` is that of the first one.
+
+:::
+
 ### `--seed=<num>`
 
 Sets a seed value that can be retrieved in a test file via [`jest.getSeed()`](JestObjectAPI.md#jestgetseed). The seed value must be between `-0x80000000` and `0x7fffffff` inclusive (`-2147483648` (`-(2 ** 31)`) and `2147483647` (`2 ** 31 - 1`) in decimal).
@@ -458,7 +538,7 @@ The test suite shard to execute in a format of `(?<shardIndex>\d+)/(?<shardCount
 
 `shardIndex` and `shardCount` have to be 1-based, positive numbers, and `shardIndex` has to be lower than or equal to `shardCount`.
 
-When `shard` is specified the configured [`testSequencer`](Configuration.md#testsequencer-string) has to implement a `shard` method.
+When `shard` is specified the configured [`testSequencer`](Configuration.md#testsequencer-string) has to implement a `shard` method. [`--mergeShards`](#--mergeshards) fails if that method did not put every test in exactly one shard.
 
 For example, to split the suite into three shards, each running one third of the tests:
 
@@ -467,6 +547,14 @@ jest --shard=1/3
 jest --shard=2/3
 jest --shard=3/3
 ```
+
+To get one report for all shards, see [`--saveShard`](#--saveshardresults).
+
+### `--shardDirectory=<path>`
+
+The directory where [`--saveShard`](#--saveshardresults) writes its file, and where [`--mergeShards`](#--mergeshards) reads the files of all shards. A relative path is resolved from `rootDir`. Defaults to `<rootDir>/jest-shards`.
+
+This is an **experimental feature**, see [`--mergeShards`](#--mergeshards).
 
 ### `--showConfig`
 

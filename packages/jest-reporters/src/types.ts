@@ -71,7 +71,9 @@ export type SummaryOptions = {
   roundTime?: boolean;
   width?: number;
   showSeed?: boolean;
-  seed?: number;
+  seed?: number | string;
+  /** In seconds. Defaults to the time since the start of the run. */
+  runTime?: number;
 };
 
 /**

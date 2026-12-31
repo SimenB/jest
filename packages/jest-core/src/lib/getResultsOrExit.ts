@@ -67,5 +67,8 @@ export default async function getResultsOrExit(
     case 'no-tests':
       new CustomConsole(outputStream, outputStream).error(outcome.message);
       return exitAndWait(1);
+    case 'replay-failed':
+      console.error(chalk.red(`Cannot merge shards:\n\n${outcome.message}`));
+      return exitAndWait(1);
   }
 }

@@ -6,6 +6,7 @@
  */
 
 import stableStringify from 'fast-json-stable-stringify';
+import type {MergedSummary} from '@jest/reporters';
 import type {
   SerializableError,
   Test,
@@ -20,13 +21,21 @@ import {invariant} from 'jest-util';
 import type {TestWatcher} from 'jest-watcher';
 
 // The promises of the file listeners go to the runner, which might not wait for
-// them. Nothing waits for the test case listeners.
-type TestEventListeners = {
-  onTestCaseResult: (test: Test, testCaseResult: TestCaseResult) => void;
+// them. Runners do not wait for the test case listeners.
+export type TestEventListeners = {
+  /** For a result that was already checked and reported in an earlier run. */
+  onRecordedTestFileResult: (
+    test: Test,
+    testResult: TestResult,
+  ) => Promise<void>;
+  onTestCaseResult: (
+    test: Test,
+    testCaseResult: TestCaseResult,
+  ) => Promise<void>;
   onTestCaseStart: (
     test: Test,
     testCaseStartInfo: Circus.TestCaseStartInfo,
-  ) => void;
+  ) => Promise<void>;
   onTestFileFailure: (test: Test, error: SerializableError) => Promise<void>;
   onTestFileResult: (test: Test, testResult: TestResult) => Promise<void>;
   onTestFileStart: (test: Test) => Promise<void>;
@@ -45,6 +54,15 @@ type TestEventSourceOptions = {
 
 /** Where the scheduler gets the events and results of the tests from. */
 export interface TestEventSource {
+  /**
+   * If this is set, the scheduler neither looks for obsolete snapshot files nor
+   * estimates how long the tests take.
+   */
+  readonly recordedRun?: {
+    removedSnapshotFiles: Array<string>;
+    startTime: number;
+    summary: MergedSummary;
+  };
   /**
    * Rejects if the tests could not be run. After an interrupt, errors from
    * running tests are ignored. After a bail, it can resolve while tests are
@@ -169,19 +187,21 @@ export default class TestRunnerEvents implements TestEventSource {
             ),
             testRunner.on(
               'test-case-start',
-              ([testPath, testCaseStartInfo, test]) =>
-                listeners.onTestCaseStart(
+              ([testPath, testCaseStartInfo, test]) => {
+                void listeners.onTestCaseStart(
                   createTest(testPath, test),
                   testCaseStartInfo,
-                ),
+                );
+              },
             ),
             testRunner.on(
               'test-case-result',
-              ([testPath, testCaseResult, test]) =>
-                listeners.onTestCaseResult(
+              ([testPath, testCaseResult, test]) => {
+                void listeners.onTestCaseResult(
                   createTest(testPath, test),
                   testCaseResult,
-                ),
+                );
+              },
             ),
           ];
 

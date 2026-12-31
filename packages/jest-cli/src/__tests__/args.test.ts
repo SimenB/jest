@@ -86,6 +86,12 @@ describe('check', () => {
     );
   });
 
+  it('raises an exception if shardDirectory is specified more than once', () => {
+    expect(() =>
+      check(argv({shardDirectory: ['a', 'b'] as unknown as string})),
+    ).toThrow('The --shardDirectory option was specified more than once.');
+  });
+
   it('raises an exception if maxWorkers is specified with no number', () => {
     expect(() => check(argv({maxWorkers: undefined}))).toThrow(
       'The --maxWorkers (-w) option requires a number or string to be specified',

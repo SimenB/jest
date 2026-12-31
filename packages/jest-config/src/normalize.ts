@@ -58,6 +58,7 @@ import {
   replaceRootDirInPath,
   resolve,
 } from './utils';
+import validateShardOptions, {normalizeSaveShard} from './validateShardOptions';
 
 const ERROR = `${BULLET}Validation Error`;
 const PRESET_EXTENSIONS = ['.json', '.js', '.cjs', '.mjs'];
@@ -1477,6 +1478,27 @@ export default async function normalize(
 
   if (argv.shard) {
     newOptions.shard = parseShardPair(argv.shard);
+  }
+
+  newOptions.replay = argv.mergeShards;
+  newOptions.saveShard = normalizeSaveShard(
+    argv.saveShard,
+    newOptions.collectCoverage,
+  );
+  newOptions.shardDirectory = argv.shardDirectory;
+
+  if (!isProjectOptions) {
+    validateShardOptions(newOptions);
+  }
+
+  if (newOptions.saveShard?.length || newOptions.replay) {
+    newOptions.shardDirectory = path.resolve(
+      options.rootDir,
+      replaceRootDirInPath(
+        options.rootDir,
+        newOptions.shardDirectory || 'jest-shards',
+      ),
+    );
   }
 
   return {

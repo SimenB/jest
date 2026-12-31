@@ -19,7 +19,7 @@ import getResultHeader from './getResultHeader';
 import getSnapshotSummary from './getSnapshotSummary';
 import getSummary from './getSummary';
 import printDisplayName from './printDisplayName';
-import type {ReporterOnStartOptions} from './types';
+import type {ReporterOnStartOptions, SummaryOptions} from './types';
 
 const {npm_config_user_agent, npm_lifecycle_event, npm_lifecycle_script} =
   process.env;
@@ -28,9 +28,12 @@ export type SummaryReporterOptions = {
   summaryThreshold?: number;
 };
 
+export type MergedSummary = Pick<SummaryOptions, 'runTime' | 'seed'>;
+
 export default class SummaryReporter extends BaseReporter {
   private _estimatedTime: number;
   private readonly _globalConfig: Config.GlobalConfig;
+  private readonly _mergedSummary?: MergedSummary;
   private readonly _summaryThreshold: number;
 
   static readonly filename = __filename;
@@ -38,10 +41,12 @@ export default class SummaryReporter extends BaseReporter {
   constructor(
     globalConfig: Config.GlobalConfig,
     options?: SummaryReporterOptions,
+    mergedSummary?: MergedSummary,
   ) {
     super();
     this._globalConfig = globalConfig;
     this._estimatedTime = 0;
+    this._mergedSummary = mergedSummary;
     this._validateOptions(options);
     this._summaryThreshold = options?.summaryThreshold ?? 20;
   }
@@ -92,6 +97,7 @@ export default class SummaryReporter extends BaseReporter {
       estimatedTime: this._estimatedTime,
       seed: this._globalConfig.seed,
       showSeed: this._globalConfig.showSeed,
+      ...this._mergedSummary,
     });
 
     if (!this._globalConfig.silent) {

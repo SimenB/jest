@@ -102,7 +102,7 @@ async function runProjects(
   );
   void exitIfChangedFilesFailed(changedFilesPromise);
 
-  const filter = setUpFilter(globalConfig);
+  const filter = globalConfig.replay ? undefined : setUpFilter(globalConfig);
 
   const {contexts, hasteMapInstances} = await buildContextsAndHasteMaps(
     configsOfProjectsToRun,
@@ -192,7 +192,9 @@ function startFindingChangedFiles(
   globalConfig: Config.GlobalConfig,
   configs: Array<Config.ProjectConfig>,
 ): Promise<ChangedFilesResult> | undefined {
-  const changedFilesPromise = getChangedFilesPromise(globalConfig, configs);
+  const changedFilesPromise = globalConfig.replay
+    ? undefined
+    : getChangedFilesPromise(globalConfig, configs);
   if (changedFilesPromise) {
     performance.mark('jest/getChangedFiles:start');
     changedFilesPromise.finally(() => {
