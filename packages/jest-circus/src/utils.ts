@@ -99,6 +99,7 @@ const hasEnabledTest = (describeBlock: Circus.DescribeBlock): boolean => {
       ? hasEnabledTest(child)
       : !(
           child.mode === 'skip' ||
+          (describeBlock.mode === 'skip' && child.mode !== 'only') ||
           (hasFocusedTests && child.mode !== 'only') ||
           (testNamePattern && !testNamePattern.test(getTestID(child)))
         ),

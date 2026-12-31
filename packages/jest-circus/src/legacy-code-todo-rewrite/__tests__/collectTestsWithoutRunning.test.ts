@@ -8,6 +8,7 @@
 import {beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {makeProjectConfig} from '@jest/test-utils';
 import type {Circus} from '@jest/types';
+import {describe as circusDescribe, test as circusTest} from '../../index';
 import {getState as getRunnerState, resetState} from '../../state';
 import {makeDescribe, makeTest} from '../../utils';
 import {collectTestsWithoutRunning} from '../jestAdapterInit';
@@ -76,6 +77,26 @@ describe('collectTestsWithoutRunning', () => {
 
     expect(result.testResults[0].status).toBe('pending');
     expect(result.numPendingTests).toBe(1);
+  });
+
+  it('collects a focused test in a skipped describe', async () => {
+    circusDescribe.skip('skipped suite', () => {
+      circusTest.only('focused', () => {});
+      circusTest('unfocused', () => {});
+      circusTest.todo('todo');
+    });
+    circusTest('sibling', () => {});
+
+    const result = await collect();
+
+    expect(
+      result.testResults.map(r => ({status: r.status, title: r.title})),
+    ).toEqual([
+      {status: 'passed', title: 'focused'},
+      {status: 'pending', title: 'unfocused'},
+      {status: 'pending', title: 'todo'},
+      {status: 'pending', title: 'sibling'},
+    ]);
   });
 
   it('marks unfocused tests as pending when the file has focused tests', async () => {

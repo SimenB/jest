@@ -234,7 +234,7 @@ export const collectTestsWithoutRunning = async ({
       const deselected =
         testNamePattern != null && !testNamePattern.test(getTestID(child));
       const skipped =
-        parent.skipped ||
+        (parent.skipped && child.mode !== 'only') ||
         child.mode === 'skip' ||
         (hasFocusedTests && child.mode === undefined) ||
         deselected;

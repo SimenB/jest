@@ -1,23 +1,5 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`child tests marked with only should not run if describe block is skipped 1`] = `
-"start_describe_definition: describe
-add_hook: afterAll
-add_hook: beforeAll
-add_test: my test
-finish_describe_definition: describe
-run_start
-run_describe_start: ROOT_DESCRIBE_BLOCK
-run_describe_start: describe
-test_start: my test
-test_skip
-run_describe_finish: describe
-run_describe_finish: ROOT_DESCRIBE_BLOCK
-run_finish
-
-unhandledErrors: 0"
-`;
-
 exports[`child tests marked with todo should not run if describe block is skipped 1`] = `
 "start_describe_definition: describe
 add_hook: afterAll

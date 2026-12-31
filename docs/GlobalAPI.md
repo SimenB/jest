@@ -423,6 +423,8 @@ describe.skip('my other beverage', () => {
 
 Using `describe.skip` is often a cleaner alternative to temporarily commenting out a chunk of tests. Beware that the `describe` block will still run. If you have some setup that also should be skipped, do it in a `beforeAll` or `beforeEach` block.
 
+A `test.only` or `describe.only` inside a `describe.skip` block still runs, together with the hooks around it, because the innermost modifier overrides its parents. The `jest-jasmine2` runner skips a `test.only` there.
+
 ### `describe.skip.each(table)(name, fn)`
 
 Also under the aliases: `xdescribe.each(table)(name, fn)` and ``xdescribe.each`table`(name, fn)``

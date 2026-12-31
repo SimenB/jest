@@ -77,7 +77,6 @@ const eventHandler: Circus.EventHandler = (event, state) => {
       }
       if (
         !state.hasFocusedTests &&
-        currentDescribeBlock.mode !== 'skip' &&
         currentDescribeBlock.children.some(
           child => child.type === 'test' && child.mode === 'only',
         )
@@ -160,7 +159,7 @@ const eventHandler: Circus.EventHandler = (event, state) => {
         asyncError,
         failing,
       );
-      if (currentDescribeBlock.mode !== 'skip' && test.mode === 'only') {
+      if (test.mode === 'only') {
         state.hasFocusedTests = true;
       }
       currentDescribeBlock.children.push(test);

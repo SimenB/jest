@@ -291,3 +291,183 @@ test('event handlers get test and hook functions until the describe block finish
     test_start: [testFn, hookFn],
   });
 });
+
+test('a focused test in a skipped describe runs with the hooks around it', async () => {
+  const calls: Array<string> = [];
+  const record = (name: string) => () => {
+    calls.push(name);
+  };
+  circusDescribe.skip('skipped', () => {
+    circusBeforeAll(record('beforeAll'));
+    circusBeforeEach(record('beforeEach'));
+    circusAfterEach(record('afterEach'));
+    circusAfterAll(record('afterAll'));
+    circusTest('unfocused', record('unfocused'));
+    circusTest.only('focused', record('focused'));
+    circusTest.todo('todo');
+    circusDescribe('without focus', () => {
+      circusBeforeAll(record('beforeAll without focus'));
+      circusTest('nested', record('nested'));
+      circusAfterAll(record('afterAll without focus'));
+    });
+  });
+  circusTest('sibling', record('sibling'));
+
+  const {testResults} = await run();
+
+  expect(calls).toEqual([
+    'beforeAll',
+    'beforeEach',
+    'focused',
+    'afterEach',
+    'afterAll',
+  ]);
+  expect(testResults.map(({status}) => status)).toEqual([
+    'skip',
+    'done',
+    'skip',
+    'skip',
+    'skip',
+  ]);
+});
+
+test('a focused describe in a skipped describe runs with the hooks around it', async () => {
+  const calls: Array<string> = [];
+  const record = (name: string) => () => {
+    calls.push(name);
+  };
+  circusDescribe.skip('skipped', () => {
+    circusBeforeAll(record('beforeAll'));
+    circusBeforeEach(record('beforeEach'));
+    circusAfterEach(record('afterEach'));
+    circusAfterAll(record('afterAll'));
+    circusDescribe.only('focused', () => {
+      circusTest('test', record('test'));
+    });
+  });
+
+  await run();
+
+  expect(calls).toEqual([
+    'beforeAll',
+    'beforeEach',
+    'test',
+    'afterEach',
+    'afterAll',
+  ]);
+});
+
+const pass = () => {};
+const fail = () => {
+  throw new Error('fail');
+};
+
+test.each<{define: () => void; expected: Array<string>; name: string}>([
+  {
+    define: () => {
+      circusDescribe.skip('skipped', () => {
+        circusDescribe('nested', () => {
+          circusTest.only('focused', pass);
+          circusTest('unfocused', pass);
+        });
+      });
+      circusTest('sibling', pass);
+    },
+    expected: ['focused'],
+    name: 'test.only in a describe in describe.skip',
+  },
+  {
+    define: () => {
+      circusDescribe.only('only', () => {
+        circusDescribe.skip('skipped', () => {
+          circusTest.only('focused', pass);
+          circusTest('unfocused', pass);
+        });
+        circusTest('in describe.only', pass);
+      });
+      circusTest('sibling', pass);
+    },
+    expected: ['focused', 'in describe.only'],
+    name: 'test.only in describe.skip in describe.only',
+  },
+  {
+    define: () => {
+      circusDescribe.skip('skipped', () => {
+        circusTest.only.each([1, 2])('each %d', pass);
+        circusTest.only.failing('failing', fail);
+        (circusTest as Global.ItConcurrent).concurrent.only(
+          'concurrent',
+          async () => {},
+        );
+        circusTest('unfocused', pass);
+      });
+      circusTest('sibling', pass);
+    },
+    expected: ['each 1', 'each 2', 'failing', 'concurrent'],
+    name: 'variants of test.only in describe.skip',
+  },
+  {
+    define: () => {
+      circusDescribe.only('only', () => {
+        circusTest.skip('skipped', pass);
+        circusTest('unmarked', pass);
+      });
+      circusTest('sibling', pass);
+    },
+    expected: ['unmarked'],
+    name: 'test.skip in describe.only',
+  },
+  {
+    define: () => {
+      circusDescribe.skip('skipped', () => {
+        circusDescribe.only('only', () => {
+          circusTest('unmarked', pass);
+        });
+        circusTest('in describe.skip', pass);
+      });
+      circusTest('sibling', pass);
+    },
+    expected: ['unmarked'],
+    name: 'describe.only in describe.skip',
+  },
+  {
+    define: () => {
+      getState().testNamePattern = /match/;
+      circusDescribe.skip('skipped', () => {
+        circusTest.only('match', pass);
+        circusTest.only('other', pass);
+        circusTest('match unfocused', pass);
+      });
+    },
+    expected: ['match'],
+    name: 'test.only in describe.skip with a test name pattern',
+  },
+])('the innermost modifier wins: $name', async ({define, expected}) => {
+  define();
+
+  const {testResults} = await run();
+
+  const finished = testResults.filter(({status}) => status === 'done');
+  expect(finished.map(({testPath}) => testPath.at(-1))).toEqual(expected);
+  expect(finished.flatMap(({errors}) => errors)).toEqual([]);
+});
+
+test('retries a skipped describe for its focused test', async () => {
+  let attempts = 0;
+  circusDescribe.skip('skipped', () => {
+    getState().describeRetryOptions.set(getState().currentDescribeBlock, {
+      numRetries: 1,
+    });
+    circusTest.only('focused', () => {
+      attempts++;
+      if (attempts === 1) {
+        throw new Error('retry');
+      }
+    });
+  });
+
+  const {testResults} = await run();
+
+  expect(attempts).toBe(2);
+  expect(testResults[0].errors).toEqual([]);
+});

@@ -317,19 +317,15 @@ const _runTestsForDescribeBlockOnce = async (
 
   const isSkipped = describeBlock.mode === 'skip';
 
-  if (!isSkipped) {
-    for (const hook of beforeAll) {
-      const trackSuppressedErrors = runContext.insideDescribeRetry;
-      const suppressedErrorsBeforeHook = trackSuppressedErrors
-        ? jestExpect.getState().suppressedErrors.length
-        : undefined;
-      await _callCircusHookForDescribe(describeBlock, hook);
-      if (suppressedErrorsBeforeHook !== undefined) {
-        for (const error of takeNewSuppressedErrors(
-          suppressedErrorsBeforeHook,
-        )) {
-          addErrorToEachTestUnderDescribe(describeBlock, error);
-        }
+  for (const hook of beforeAll) {
+    const trackSuppressedErrors = runContext.insideDescribeRetry;
+    const suppressedErrorsBeforeHook = trackSuppressedErrors
+      ? jestExpect.getState().suppressedErrors.length
+      : undefined;
+    await _callCircusHookForDescribe(describeBlock, hook);
+    if (suppressedErrorsBeforeHook !== undefined) {
+      for (const error of takeNewSuppressedErrors(suppressedErrorsBeforeHook)) {
+        addErrorToEachTestUnderDescribe(describeBlock, error);
       }
     }
   }
@@ -438,19 +434,15 @@ const _runTestsForDescribeBlockOnce = async (
     await rerunTest(test);
   }
 
-  if (!isSkipped) {
-    for (const hook of afterAll) {
-      const trackSuppressedErrors = runContext.insideDescribeRetry;
-      const suppressedErrorsBeforeHook = trackSuppressedErrors
-        ? jestExpect.getState().suppressedErrors.length
-        : undefined;
-      await _callCircusHookForDescribe(describeBlock, hook);
-      if (suppressedErrorsBeforeHook !== undefined) {
-        for (const error of takeNewSuppressedErrors(
-          suppressedErrorsBeforeHook,
-        )) {
-          getState().unhandledErrors.push(error);
-        }
+  for (const hook of afterAll) {
+    const trackSuppressedErrors = runContext.insideDescribeRetry;
+    const suppressedErrorsBeforeHook = trackSuppressedErrors
+      ? jestExpect.getState().suppressedErrors.length
+      : undefined;
+    await _callCircusHookForDescribe(describeBlock, hook);
+    if (suppressedErrorsBeforeHook !== undefined) {
+      for (const error of takeNewSuppressedErrors(suppressedErrorsBeforeHook)) {
+        getState().unhandledErrors.push(error);
       }
     }
   }
@@ -475,7 +467,7 @@ const _runTestInContext = async (
   const {hasFocusedTests, testNamePattern} = getState();
 
   const isSkipped =
-    parentSkipped ||
+    (parentSkipped && test.mode !== 'only') ||
     test.mode === 'skip' ||
     (hasFocusedTests && test.mode === undefined) ||
     (testNamePattern && !testNamePattern.test(getTestID(test)));

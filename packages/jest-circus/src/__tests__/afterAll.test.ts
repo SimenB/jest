@@ -82,14 +82,3 @@ test('child tests marked with todo should not run if describe block is skipped',
   `);
   expect(result.stdout).toMatchSnapshot();
 });
-
-test('child tests marked with only should not run if describe block is skipped', () => {
-  const result = runTest(`
-    describe.skip('describe', () => {
-      afterAll(() => console.log('> afterAll'));
-      beforeAll(() => console.log('> beforeAll'));
-      test.only('my test', () => console.log('> my test'));
-    })
-  `);
-  expect(result.stdout).toMatchSnapshot();
-});
