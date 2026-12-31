@@ -168,7 +168,7 @@ Tests:       3 total, 1 runnable, 1 skipped, 1 todo
 Parametrized tests declared with [`test.each`](GlobalAPI.md#testeachtablename-fn-timeout) / `describe.each` are expanded to one entry per case, and each collected test is categorized exactly as a real run would categorize it:
 
 - a test that would run is reported in the `passed` bucket and flagged `wouldRun: true` (it was selected but never executed);
-- [`test.skip`](GlobalAPI.md#testskipname-fn), tests inside a skipped `describe`, tests deselected by `test.only`, and tests excluded by `--testNamePattern` are reported as `pending`;
+- [`test.skip`](GlobalAPI.md#testskipname-fn), tests inside a skipped `describe` that are not focused with `.only`, tests deselected by `test.only`, and tests excluded by `--testNamePattern` are reported as `pending`;
 - [`test.todo`](GlobalAPI.md#testtodoname) is reported as `todo`.
 
 Because every test is accounted for in the same bucket an actual run would use, the counts reported by `--collectTests` match those of a run in which every selected test passes — so it can be used to count tests without executing them, including under `--testNamePattern`.
