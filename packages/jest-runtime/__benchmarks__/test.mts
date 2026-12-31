@@ -35,6 +35,16 @@
  *   modules that Jest loads for itself in each test file. `startup` runs no test
  *   files here, so `modules` also has what Jest loads once, for the first one.
  *
+ * Three more modes load one set of modules from many importers in one test
+ * file, with a round for each load:
+ *
+ * - `automock`: with the `automock` option. The importers are left unmocked, and
+ *   every round creates the automock of each module again.
+ * - `isolated`: without mocks, inside `jest.isolateModules()` instead of after
+ *   `jest.resetModules()`.
+ * - `mocked`: every module is mocked with `jest.mock()`, half with a factory and
+ *   half with a file in `__mocks__`.
+ *
  * `transform: {}` keeps Babel out of the measurement.
  *
  * Needs `yarn build:js` first — this spawns the built CLI rather than reaching
@@ -46,8 +56,8 @@
  *   node packages/jest-runtime/__benchmarks__/test.mts 30 cjs
  *   node packages/jest-runtime/__benchmarks__/test.mts 40 files
  *
- * The first argument is the number of rounds in `cjs`, `esm` and `mixed` mode,
- * and the number of test files in the others.
+ * The first argument is the number of test files in `files`, `mapped`,
+ * `rejected` and `vm-files` mode, and the number of rounds in the others.
  *
  * A single number here means nothing: absolute timings move with the machine,
  * the Node version and whatever else is running. To compare two revisions,
@@ -80,16 +90,20 @@ import {
 } from '../../../benchmarks/timeJest.mts';
 
 const MODES = [
+  'automock',
   'cjs',
   'esm',
   'files',
+  'isolated',
   'mapped',
   'mixed',
+  'mocked',
   'rejected',
   'vm-files',
 ] as const;
 type Mode = (typeof MODES)[number];
 type TreeMode = 'cjs' | 'esm' | 'files';
+type LibraryMode = 'automock' | 'isolated' | 'mocked';
 
 const VM_MODULES_MODES = new Set<Mode>(['esm', 'mixed', 'vm-files']);
 
@@ -106,6 +120,9 @@ const MIXED_IMPORTERS = 100;
 const MIXED_EXPORTS = 2000;
 
 const REJECTED_FUNCTIONS = 10_000;
+
+const LIBRARY_IMPORTERS = 50;
+const LIBRARY_MODULES = 200;
 
 // `mixed` measures the synchronous ESM loader, which needs `hasAsyncGraph`.
 // Every Node 24 release that Jest supports has it.
@@ -346,6 +363,85 @@ try {
   );
 }
 
+const LIBRARY_CONFIGS: Record<LibraryMode, Record<string, unknown>> = {
+  automock: {
+    automock: true,
+    unmockedModulePathPatterns: ['/importers/', '/index\\.js$'],
+  },
+  isolated: {},
+  mocked: {},
+};
+
+// `index.js` adds up what every call to `get()` returns.
+const LIBRARY_ROUNDS: Record<LibraryMode, string> = {
+  // An automocked `get()` returns `undefined`.
+  automock: `
+    jest.resetModules();
+    expect(require('../index.js')).toBeNaN();
+    expect(jest.isMockFunction(require('../library/m0.js').get)).toBe(true);`,
+  isolated: `
+    jest.isolateModules(() => {
+      expect(require('../index.js')).toBe(${
+        LIBRARY_IMPORTERS * sumBelow(LIBRARY_MODULES)
+      });
+    });`,
+  // The `get()` of a factory returns 1, and that of a file in `__mocks__` 2.
+  mocked: `
+    jest.resetModules();
+    expect(require('../index.js')).toBe(${
+      LIBRARY_IMPORTERS * (LIBRARY_MODULES / 2) * 3
+    });`,
+};
+
+function writeLibraryFixture(root: string, mode: LibraryMode) {
+  writeFiles(root, {
+    '__tests__/benchmark.test.js': `
+const rounds = Number(process.env.BENCHMARK_ROUNDS);
+if (${mode === 'mocked'} && rounds > 0) {
+  for (let index = 0; index < ${LIBRARY_MODULES}; index += 2) {
+    jest.mock('../library/m' + index + '.js', () => ({get: () => 1}));
+    jest.mock('../library/m' + (index + 1) + '.js');
+  }
+}
+test('loads the modules', () => {
+  for (let round = 0; round < rounds; round++) {${LIBRARY_ROUNDS[mode]}
+  }
+});`,
+    'index.js': `
+let sum = 0;
+for (let index = 0; index < ${LIBRARY_IMPORTERS}; index++) {
+  sum += require('./importers/i' + index + '.js');
+}
+module.exports = sum;`,
+    'package.json': packageJson(mode, LIBRARY_CONFIGS[mode]),
+  });
+  for (const index of range(LIBRARY_MODULES)) {
+    writeFiles(root, {
+      [`library/m${index}.js`]: `
+class Service${index} {
+  read() {}
+  write() {}
+}
+module.exports = {Service${index}, get: () => ${index}, name: 'm${index}'};`,
+    });
+    if (mode === 'mocked' && index % 2 === 1) {
+      writeFiles(root, {
+        [`library/__mocks__/m${index}.js`]: 'module.exports = {get: () => 2};',
+      });
+    }
+  }
+  for (const index of range(LIBRARY_IMPORTERS)) {
+    writeFiles(root, {
+      [`importers/i${index}.js`]: `
+let sum = 0;
+for (let index = 0; index < ${LIBRARY_MODULES}; index++) {
+  sum += require('../library/m' + index + '.js').get();
+}
+module.exports = sum;`,
+    });
+  }
+}
+
 function writeVmFilesFixture(root: string) {
   writeFiles(root, {
     'index.js': 'module.exports = 1;',
@@ -365,6 +461,10 @@ module.exports = {
 
 function writeFixture(root: string, mode: Mode) {
   switch (mode) {
+    case 'automock':
+    case 'isolated':
+    case 'mocked':
+      return writeLibraryFixture(root, mode);
     case 'mapped':
       return writeMappedFixture(root);
     case 'mixed':
