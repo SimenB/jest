@@ -366,6 +366,8 @@ class HasteMap extends EventEmitter implements IHasteMap {
       hasteImplHash,
       dependencyExtractorHash,
       this._options.computeDependencies.toString(),
+      (!!this._options.retainAllFiles).toString(),
+      this._options.skipPackageJson.toString(),
     );
     this._cacheManager = new CacheManager(cachePath);
   }

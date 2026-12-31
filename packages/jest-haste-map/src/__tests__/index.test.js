@@ -299,6 +299,25 @@ describe('HasteMap', () => {
     expect(hasteMap1.getCacheFilePath()).not.toBe(hasteMap2.getCacheFilePath());
   });
 
+  it.each(['retainAllFiles', 'skipPackageJson'])(
+    'creates different cache file paths for different values of %s',
+    async option => {
+      jest.resetModules();
+      const HasteMap = require('../').default;
+      const hasteMap1 = await HasteMap.create({
+        ...defaultConfig,
+        [option]: true,
+      });
+      const hasteMap2 = await HasteMap.create({
+        ...defaultConfig,
+        [option]: false,
+      });
+      expect(hasteMap1.getCacheFilePath()).not.toBe(
+        hasteMap2.getCacheFilePath(),
+      );
+    },
+  );
+
   it('creates different cache file paths for different hasteImplModulePath cache keys', async () => {
     jest.resetModules();
     const HasteMap = require('../').default;
@@ -772,6 +791,23 @@ describe('HasteMap', () => {
       path.join('video', 'video.mp4'),
       'utf8',
     );
+  });
+
+  it('skips the package.json of `rootDir` with `skipPackageJson`', async () => {
+    mockFs[path.join('/', 'project', 'package.json')] = '{"name": "root"}';
+    mockFs[path.join('/', 'project', 'fruits', 'package.json')] =
+      '{"name": "fruits"}';
+
+    const hasteMap = await HasteMap.create({
+      ...defaultConfig,
+      roots: [path.join('/', 'project')],
+      skipPackageJson: true,
+    });
+
+    const {__hasteMapForTest: data} = await hasteMap.build();
+
+    expect(data.map.get('root')).toBeUndefined();
+    expect(data.map.get('fruits')).toBeUndefined();
   });
 
   it('retains all files if `retainAllFiles` is specified', async () => {

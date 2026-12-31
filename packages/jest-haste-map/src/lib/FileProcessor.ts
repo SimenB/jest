@@ -24,7 +24,6 @@ import getPlatformExtension from './getPlatformExtension';
 import {isIgnorableFileError} from './isIgnorableFileError';
 
 const NODE_MODULES = `${path.sep}node_modules${path.sep}`;
-const PACKAGE_JSON = `${path.sep}package.json`;
 
 // Reading this much usually takes less time than starting the workers.
 const MAX_FILES_BEFORE_WORKERS = 200;
@@ -368,7 +367,7 @@ export class FileProcessor {
       for (const [relativeFilePath, fileMetadata] of filesToProcess) {
         if (
           this._options.skipPackageJson &&
-          relativeFilePath.endsWith(PACKAGE_JSON)
+          path.basename(relativeFilePath) === 'package.json'
         ) {
           continue;
         }
