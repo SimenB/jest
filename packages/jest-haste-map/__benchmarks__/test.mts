@@ -251,10 +251,14 @@ function writeFiles(root: string) {
 }
 
 // `HasteMap` adds the version control directories to the configured pattern.
+// The last alternative cannot answer for a directory, as in most configs.
 const ignorePattern = new RegExp(
-  ['dist', 'build', '.git', '.hg', '.sl']
-    .map(name => escapePathForRegex(path.sep + name + path.sep))
-    .join('|'),
+  [
+    ...['dist', 'build', '.git', '.hg', '.sl'].map(name =>
+      escapePathForRegex(path.sep + name + path.sep),
+    ),
+    String.raw`\.snap$`,
+  ].join('|'),
 );
 
 const ignoreInCrawl = buildIgnoreMatcher(ignorePattern, false);
