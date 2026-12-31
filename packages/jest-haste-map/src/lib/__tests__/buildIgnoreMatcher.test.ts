@@ -87,6 +87,34 @@ describe('buildDirectoryIgnoreMatcher', () => {
     expect(ignoreDirectory?.(`${String.raw`C:\root\build`}\\`)).toBe(true);
   });
 
+  describe('with several alternatives', () => {
+    const buildDirectory = path.join('/root', 'build') + path.sep;
+
+    it('answers from the alternatives that hold for a whole directory', () => {
+      const ignoreDirectory = buildDirectoryIgnoreMatcher(
+        /[/\\]build[/\\]|\.log$|[/\\]dist$/,
+      );
+      expect(ignoreDirectory?.(buildDirectory)).toBe(true);
+      expect(ignoreDirectory?.(path.join('/root', 'a.log') + path.sep)).toBe(
+        false,
+      );
+    });
+
+    it.each([
+      ['a group', /(?:[/\\]build[/\\]|x)$/],
+      ['a character class', /\|[/\\]build[/\\]$/],
+      ['an escape', /\|[/\\]build[/\\]$/],
+    ])('does not split at a `|` in %s', (_place, ignorePattern) => {
+      expect(buildDirectoryIgnoreMatcher(ignorePattern)).toBeUndefined();
+    });
+
+    it('does not split a pattern with a backreference', () => {
+      expect(
+        buildDirectoryIgnoreMatcher(/[/\\]build[/\\]|(a)\1\.log$/),
+      ).toBeUndefined();
+    });
+  });
+
   it('has no answer for a function or for no pattern', () => {
     expect(buildDirectoryIgnoreMatcher(() => true)).toBeUndefined();
     expect(buildDirectoryIgnoreMatcher(undefined)).toBeUndefined();

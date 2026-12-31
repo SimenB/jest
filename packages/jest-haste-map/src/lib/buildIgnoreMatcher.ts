@@ -26,14 +26,71 @@ export function buildIgnoreMatcher(
   };
 }
 
-// A match of such a pattern on a path holds for every longer path. `$`, `\b`
+// A match of such a source on a path holds for every longer path. `$`, `\b`
 // and a lookahead can match a directory and not the files in it.
 const DEPENDS_ON_WHAT_FOLLOWS_RE = /\$|\\b|\(\?[=!]/i;
 
-export function matchesEveryPathBelow(pattern: RegExp): boolean {
+function matchesEveryPathBelow(source: string): boolean {
   // An escaped backslash before `b` is a Windows path separator.
-  const source = pattern.source.replaceAll('\\\\', '');
-  return !DEPENDS_ON_WHAT_FOLLOWS_RE.test(source);
+  return !DEPENDS_ON_WHAT_FOLLOWS_RE.test(source.replaceAll('\\\\', ''));
+}
+
+const BACKREFERENCE_RE = /[1-9k]/;
+
+// The parts of the source between each `|` outside a group and a character
+// class. With a backreference the parts cannot stand alone, so there are none.
+function splitAlternatives(source: string): Array<string> | undefined {
+  const alternatives: Array<string> = [];
+  let start = 0;
+  let groupDepth = 0;
+  let inCharacterClass = false;
+
+  for (let index = 0; index < source.length; index++) {
+    const character = source[index];
+    if (character === '\\') {
+      index++;
+      if (BACKREFERENCE_RE.test(source[index])) {
+        return undefined;
+      }
+    } else if (inCharacterClass) {
+      inCharacterClass = character !== ']';
+    } else if (character === '[') {
+      inCharacterClass = true;
+    } else if (character === '(') {
+      groupDepth++;
+    } else if (character === ')') {
+      groupDepth--;
+    } else if (character === '|' && groupDepth === 0) {
+      alternatives.push(source.slice(start, index));
+      start = index + 1;
+    }
+  }
+
+  alternatives.push(source.slice(start));
+  return alternatives;
+}
+
+/**
+ * The alternatives of the pattern whose match on a path holds for every path
+ * below it. It can answer for a whole directory, and the full pattern cannot:
+ * that one can reject a directory and accept files in it.
+ */
+export function getPatternForDirectories(
+  ignorePattern: HasteRegExp | undefined,
+): RegExp | undefined {
+  if (!(ignorePattern instanceof RegExp)) {
+    return undefined;
+  }
+  const alternatives = splitAlternatives(ignorePattern.source) ?? [
+    ignorePattern.source,
+  ];
+  const forDirectories = alternatives.filter(matchesEveryPathBelow);
+  if (forDirectories.length === alternatives.length) {
+    return ignorePattern;
+  }
+  return forDirectories.length > 0
+    ? new RegExp(forDirectories.join('|'), ignorePattern.flags)
+    : undefined;
 }
 
 // For directory paths that end in a separator. Without a pattern that can
@@ -41,11 +98,6 @@ export function matchesEveryPathBelow(pattern: RegExp): boolean {
 export function buildDirectoryIgnoreMatcher(
   ignorePattern: HasteRegExp | undefined,
 ): ((directoryPath: string) => boolean) | undefined {
-  if (
-    !(ignorePattern instanceof RegExp) ||
-    !matchesEveryPathBelow(ignorePattern)
-  ) {
-    return undefined;
-  }
-  return directoryPath => ignorePattern.test(directoryPath);
+  const pattern = getPatternForDirectories(ignorePattern);
+  return pattern && (directoryPath => pattern.test(directoryPath));
 }

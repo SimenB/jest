@@ -604,13 +604,13 @@ describe('HasteMap', () => {
       false,
     );
 
-    const withEndPattern = await HasteMap.create({
+    const withBoundaryPattern = await HasteMap.create({
       ...defaultConfig,
-      ignorePattern: /Kiwi$/,
+      ignorePattern: /Kiwi\b/,
       useWatchman: false,
     });
-    await withEndPattern.build();
-    expect(node.mock.lastCall[0].ignoreDirectory).toBeUndefined();
+    await withBoundaryPattern.build();
+    expect(node.mock.lastCall[0].ignoreDirectory(kiwiDirectory)).toBe(false);
   });
 
   it('crawls with the Node fs APIs unless `forceNodeFilesystemAPI` is false', async () => {

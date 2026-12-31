@@ -613,6 +613,13 @@ describe('ParcelWatcher', () => {
       },
     );
 
+    it('passes only the alternatives that match a directory with all its files', async () => {
+      expect(await subscribedIgnore(/build\/|\.log$/)).toEqual([
+        /build\//,
+        ...VCS,
+      ]);
+    });
+
     it('falls back to VCS globs when ignored is undefined', async () => {
       expect(await subscribedIgnore(undefined)).toEqual(VCS);
     });
