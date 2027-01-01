@@ -8,6 +8,7 @@
 // need to do this for api-extractor: https://github.com/microsoft/rushstack/issues/2780
 import * as preRunMessage from './preRunMessage';
 import * as specialChars from './specialChars';
+import * as stdoutForData from './stdoutForData';
 
 export {default as clearLine} from './clearLine';
 export {default as createDirectory} from './createDirectory';
@@ -23,6 +24,7 @@ export {specialChars};
 export {default as replacePathSepForGlob} from './replacePathSepForGlob';
 export {default as globsToMatcher} from './globsToMatcher';
 export {preRunMessage};
+export {stdoutForData};
 export {default as pluralize} from './pluralize';
 export {default as formatTime} from './formatTime';
 export {default as shouldPreserveSymlinks} from './shouldPreserveSymlinks';

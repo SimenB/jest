@@ -26,7 +26,7 @@ import type {
   V8CoverageResult,
 } from '@jest/test-result';
 import type {Config} from '@jest/types';
-import {clearLine, isInteractive} from 'jest-util';
+import {clearLine, isInteractive, stdoutForData} from 'jest-util';
 import {type JestWorkerFarm, Worker} from 'jest-worker';
 import BaseReporter from './BaseReporter';
 import CoverageMerger from './CoverageMerger';
@@ -459,12 +459,15 @@ export default class CoverageReporter extends BaseReporter {
         if (Array.isArray(reporter)) {
           [reporter, additionalOptions] = reporter;
         }
-        istanbulReports
-          .create(reporter, {
-            maxCols: getMaxCols(),
-            ...additionalOptions,
-          })
-          .execute(reportContext);
+        const report = istanbulReports.create(reporter, {
+          maxCols: getMaxCols(),
+          ...additionalOptions,
+        });
+        if (reporter === 'text-lcov' && !this._printsJSONToStdout()) {
+          stdoutForData.print(() => report.execute(reportContext));
+        } else {
+          report.execute(reportContext);
+        }
       }
       aggregatedResults.coverageMap = map;
     } catch (error: any) {
@@ -479,6 +482,10 @@ export default class CoverageReporter extends BaseReporter {
     }
 
     this._checkThreshold(map);
+  }
+
+  private _printsJSONToStdout(): boolean {
+    return this._globalConfig.json && !this._globalConfig.outputFile;
   }
 
   private _prepareCoverage(

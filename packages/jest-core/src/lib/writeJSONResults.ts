@@ -10,7 +10,7 @@ import type {WriteStream} from 'node:tty';
 import * as fs from 'graceful-fs';
 import {type AggregatedResult, formatTestResults} from '@jest/test-result';
 import type {Config} from '@jest/types';
-import {tryRealpath} from 'jest-util';
+import {stdoutForData, tryRealpath} from 'jest-util';
 import serializeToJSON from './serializeToJSON';
 
 export const formatJSONResults = (results: AggregatedResult): string =>
@@ -24,7 +24,7 @@ export default function writeJSONResults(
   const output = `${formatJSONResults(results)}\n`;
 
   if (!outputFile) {
-    process.stdout.write(output);
+    stdoutForData.print(() => process.stdout.write(output));
     return;
   }
 

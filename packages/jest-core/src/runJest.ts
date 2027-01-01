@@ -23,7 +23,7 @@ import type TestSequencer from '@jest/test-sequencer';
 import type {Config} from '@jest/types';
 import type {ChangedFiles} from 'jest-changed-files';
 import Resolver from 'jest-resolve';
-import {requireOrImportModule} from 'jest-util';
+import {requireOrImportModule, stdoutForData} from 'jest-util';
 import {JestHook, type JestHookEmitter, type TestWatcher} from 'jest-watcher';
 import type FailedTestsCache from './FailedTestsCache';
 import SearchSource from './SearchSource';
@@ -318,7 +318,7 @@ export default async function runJest({
 
       if (!globalConfig.json) {
         // eslint-disable-next-line no-console
-        console.log('No tests found.');
+        stdoutForData.print(() => console.log('No tests found.'));
       }
 
       return {
@@ -341,7 +341,7 @@ export default async function runJest({
     const results = await scheduler.scheduleTests(allTests, testWatcher);
 
     if (!globalConfig.json) {
-      printCollectedResults(results, outputStream);
+      stdoutForData.print(() => printCollectedResults(results, outputStream));
     }
 
     return {

@@ -8,6 +8,7 @@
 import * as path from 'node:path';
 import * as fs from 'graceful-fs';
 import type {Config} from '@jest/types';
+import {stdoutForData} from 'jest-util';
 
 export default function printTestPaths(
   testPaths: Array<string>,
@@ -19,6 +20,6 @@ export default function printTestPaths(
     fs.writeFileSync(path.resolve(process.cwd(), outputFile), output, 'utf8');
   } else {
     // eslint-disable-next-line no-console
-    console.log(output);
+    stdoutForData.print(() => console.log(output));
   }
 }

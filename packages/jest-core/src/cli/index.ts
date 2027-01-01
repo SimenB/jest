@@ -13,7 +13,7 @@ import type {AggregatedResult, TestContext} from '@jest/test-result';
 import type {Config} from '@jest/types';
 import {readConfigs} from 'jest-config';
 import type {IHasteMap} from 'jest-haste-map';
-import {pluralize, preRunMessage} from 'jest-util';
+import {pluralize, preRunMessage, stdoutForData} from 'jest-util';
 import {TestWatcher} from 'jest-watcher';
 import buildContextsAndHasteMaps from '../buildContextsAndHasteMaps';
 import {formatHandleErrors} from '../collectHandles';
@@ -46,11 +46,32 @@ export async function runCLI(
   projects: Array<string>,
 ): Promise<RunCLIResult> {
   process.once('beforeExit', reportUnfinishedRun);
+  // Before the config files are loaded, because they can write to stdout.
+  if (printsDataToStdout(argv)) {
+    stdoutForData.reserve();
+  }
   try {
     return await runProjects(argv, projects);
   } finally {
+    stdoutForData.release();
     process.off('beforeExit', reportUnfinishedRun);
   }
+}
+
+function printsDataToStdout({
+  collectTests,
+  json,
+  listTests,
+  outputFile,
+  showConfig,
+}: Config.Argv): boolean {
+  if (showConfig) {
+    return true;
+  }
+  if (json || listTests) {
+    return !outputFile;
+  }
+  return !!collectTests;
 }
 
 async function runProjects(
@@ -79,6 +100,8 @@ async function runProjects(
   }
 
   if (argv.showConfig) {
+    // `exitAndWait` waits until the config is written to this stream.
+    stdoutForData.release();
     logDebugMessages(globalConfig, configs, process.stdout);
     return exitAndWait(0);
   }
@@ -86,6 +109,10 @@ async function runProjects(
   if (argv.clearCache) {
     clearCacheDirectories(configs);
     return exitAndWait(0);
+  }
+
+  if (printsLcovToStdout(globalConfig)) {
+    stdoutForData.reserve();
   }
 
   const configsOfProjectsToRun = selectProjectsToRun(
@@ -145,6 +172,19 @@ async function runProjects(
 
   performance.mark('jest/runCLI:end');
   return {globalConfig, results};
+}
+
+function printsLcovToStdout({
+  collectCoverage,
+  coverageReporters,
+}: Config.GlobalConfig): boolean {
+  return (
+    collectCoverage &&
+    coverageReporters.some(
+      reporter =>
+        (Array.isArray(reporter) ? reporter[0] : reporter) === 'text-lcov',
+    )
+  );
 }
 
 function clearCacheDirectories(configs: Array<Config.ProjectConfig>): void {
