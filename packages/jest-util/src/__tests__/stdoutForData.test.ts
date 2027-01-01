@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import {print, release, reserve} from '../stdoutForData';
+import {print, redirect, release, reserve} from '../stdoutForData';
 
 const {stderr, stdout} = process;
 const {write: originalStderrWrite} = stderr;
@@ -60,6 +60,23 @@ test('does not ask the writer to wait when stderr is full', () => {
   reserve();
 
   expect(stdout.write('noise\n')).toBe(true);
+});
+
+test('redirects stdout only during the callback', () => {
+  redirect(() => stdout.write('report\n'));
+  stdout.write('output\n');
+
+  expect(stderrText).toBe('report\n');
+  expect(stdoutText).toBe('output\n');
+});
+
+test('keeps stdout reserved after a redirect', () => {
+  reserve();
+  redirect(() => stdout.write('report\n'));
+  stdout.write('noise\n');
+
+  expect(stdoutText).toBe('');
+  expect(stderrText).toBe('report\nnoise\n');
 });
 
 test('gives stdout back after it is reserved twice', () => {

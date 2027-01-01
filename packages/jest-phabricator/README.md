@@ -204,6 +204,7 @@ final class JestUnitTestEngine extends ArcanistUnitTestEngine {
       '--json',
       '--passWithNoTests true',
       '--outputFile=' . $output_JSON,
+      '--useStderr',
       '--testResultsProcessor=' . self::PROCESSOR
     );
 

@@ -27,6 +27,12 @@ test('maps special values to valid options', () => {
   });
 });
 
+test('keeps the report on stdout when `outputFile` gets the JSON', () => {
+  const argv = {json: true, outputFile: 'results.json'} as Config.Argv;
+
+  expect(setFromArgv({}, argv)).not.toHaveProperty('useStderr');
+});
+
 test('maps regular values to themselves', () => {
   const options = {} as Config.InitialOptions;
   const argv = {

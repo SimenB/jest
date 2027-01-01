@@ -26,8 +26,8 @@ class GitHubActionsReporter extends BaseGitHubActionsReporter {
   }
 }
 
-const mockedStderrWrite = jest
-  .spyOn(process.stderr, 'write')
+const mockedStdoutWrite = jest
+  .spyOn(process.stdout, 'write')
   .mockImplementation(() => true);
 
 describe('annotations', () => {
@@ -98,8 +98,8 @@ describe('annotations', () => {
         ],
       } as TestResult);
 
-      expect(mockedStderrWrite).toHaveBeenCalledTimes(1);
-      expect(mockedStderrWrite.mock.calls[0]).toMatchSnapshot();
+      expect(mockedStdoutWrite).toHaveBeenCalledTimes(1);
+      expect(mockedStdoutWrite.mock.calls[0]).toMatchSnapshot();
     });
 
     test('when a test has reference error', () => {
@@ -115,8 +115,8 @@ describe('annotations', () => {
         } as TestResult,
       );
 
-      expect(mockedStderrWrite).toHaveBeenCalledTimes(1);
-      expect(mockedStderrWrite.mock.calls[0]).toMatchSnapshot();
+      expect(mockedStdoutWrite).toHaveBeenCalledTimes(1);
+      expect(mockedStdoutWrite.mock.calls[0]).toMatchSnapshot();
     });
 
     test('when test is wrapped in describe block', () => {
@@ -129,8 +129,8 @@ describe('annotations', () => {
         ],
       } as TestResult);
 
-      expect(mockedStderrWrite).toHaveBeenCalledTimes(1);
-      expect(mockedStderrWrite.mock.calls[0]).toMatchSnapshot();
+      expect(mockedStdoutWrite).toHaveBeenCalledTimes(1);
+      expect(mockedStdoutWrite.mock.calls[0]).toMatchSnapshot();
     });
   });
 
@@ -146,8 +146,8 @@ describe('annotations', () => {
         ],
       } as TestResult);
 
-      expect(mockedStderrWrite).toHaveBeenCalledTimes(2);
-      expect(mockedStderrWrite.mock.calls).toMatchSnapshot();
+      expect(mockedStdoutWrite).toHaveBeenCalledTimes(2);
+      expect(mockedStdoutWrite.mock.calls).toMatchSnapshot();
     });
   });
 });
@@ -199,7 +199,7 @@ describe('logs', () => {
 
       const generated = gha.getResultTree(testResults, '/', suitePerf);
 
-      expect(mockedStderrWrite).not.toHaveBeenCalled();
+      expect(mockedStdoutWrite).not.toHaveBeenCalled();
       expect(generated).toEqual(expectedResults);
     });
 
@@ -242,7 +242,7 @@ describe('logs', () => {
 
       const generated = gha.getResultTree(testResults, '/', suitePerf);
 
-      expect(mockedStderrWrite).not.toHaveBeenCalled();
+      expect(mockedStdoutWrite).not.toHaveBeenCalled();
       expect(generated).toEqual(expectedResults);
     });
 
@@ -291,7 +291,7 @@ describe('logs', () => {
 
       const generated = gha.getResultTree(testResults, '/', suitePerf);
 
-      expect(mockedStderrWrite).not.toHaveBeenCalled();
+      expect(mockedStdoutWrite).not.toHaveBeenCalled();
       expect(generated).toEqual(expectedResults);
     });
 
@@ -340,7 +340,7 @@ describe('logs', () => {
 
       const generated = gha.getResultTree(testResults, '/', suitePerf);
 
-      expect(mockedStderrWrite).not.toHaveBeenCalled();
+      expect(mockedStdoutWrite).not.toHaveBeenCalled();
       expect(generated).toEqual(expectedResults);
     });
 
@@ -401,7 +401,7 @@ describe('logs', () => {
 
       const generated = gha.getResultTree(testResults, '/', suitePerf);
 
-      expect(mockedStderrWrite).not.toHaveBeenCalled();
+      expect(mockedStdoutWrite).not.toHaveBeenCalled();
       expect(generated).toEqual(expectedResults);
     });
   });
@@ -432,7 +432,7 @@ describe('logs', () => {
 
       gha.printResultTree(generatedTree);
 
-      expect(mockedStderrWrite.mock.calls).toMatchSnapshot();
+      expect(mockedStdoutWrite.mock.calls).toMatchSnapshot();
     });
 
     test('passed single test without describe', () => {
@@ -460,7 +460,7 @@ describe('logs', () => {
 
       gha.printResultTree(generatedTree);
 
-      expect(mockedStderrWrite.mock.calls).toMatchSnapshot();
+      expect(mockedStdoutWrite.mock.calls).toMatchSnapshot();
     });
 
     test('failed single test inside describe', () => {
@@ -494,7 +494,7 @@ describe('logs', () => {
 
       gha.printResultTree(generatedTree);
 
-      expect(mockedStderrWrite.mock.calls).toMatchSnapshot();
+      expect(mockedStdoutWrite.mock.calls).toMatchSnapshot();
     });
 
     test('passed single test inside describe', () => {
@@ -528,7 +528,7 @@ describe('logs', () => {
 
       gha.printResultTree(generatedTree);
 
-      expect(mockedStderrWrite.mock.calls).toMatchSnapshot();
+      expect(mockedStdoutWrite.mock.calls).toMatchSnapshot();
     });
 
     test('todo single test inside describe', () => {
@@ -562,7 +562,7 @@ describe('logs', () => {
 
       gha.printResultTree(generatedTree);
 
-      expect(mockedStderrWrite.mock.calls).toMatchSnapshot();
+      expect(mockedStdoutWrite.mock.calls).toMatchSnapshot();
     });
 
     test('skipped single test inside describe', () => {
@@ -596,7 +596,7 @@ describe('logs', () => {
 
       gha.printResultTree(generatedTree);
 
-      expect(mockedStderrWrite.mock.calls).toMatchSnapshot();
+      expect(mockedStdoutWrite.mock.calls).toMatchSnapshot();
     });
   });
 
@@ -640,7 +640,7 @@ describe('logs', () => {
         mockResults as AggregatedResult,
       );
 
-      expect(mockedStderrWrite.mock.calls).toMatchSnapshot();
+      expect(mockedStdoutWrite.mock.calls).toMatchSnapshot();
     });
 
     test('onTestResult last', () => {
@@ -684,7 +684,7 @@ describe('logs', () => {
         mockResults as unknown as AggregatedResult,
       );
 
-      expect(mockedStderrWrite.mock.calls).toMatchSnapshot();
+      expect(mockedStdoutWrite.mock.calls).toMatchSnapshot();
     });
 
     test('onTestResult last with console output for failed test', () => {
@@ -736,7 +736,7 @@ describe('logs', () => {
         mockResults as unknown as AggregatedResult,
       );
 
-      expect(mockedStderrWrite.mock.calls).toMatchSnapshot();
+      expect(mockedStdoutWrite.mock.calls).toMatchSnapshot();
     });
 
     test('onTestResult last does not repeat console output for failed verbose test', () => {
@@ -788,7 +788,7 @@ describe('logs', () => {
         mockResults as unknown as AggregatedResult,
       );
 
-      expect(mockedStderrWrite.mock.calls).toMatchSnapshot();
+      expect(mockedStdoutWrite.mock.calls).toMatchSnapshot();
     });
 
     test('onTestResult last with console output for success test', () => {
@@ -840,7 +840,7 @@ describe('logs', () => {
         mockResults as unknown as AggregatedResult,
       );
 
-      expect(mockedStderrWrite.mock.calls).toMatchSnapshot();
+      expect(mockedStdoutWrite.mock.calls).toMatchSnapshot();
     });
 
     test('onTestResult last does not repeat console output for successful verbose test', () => {
@@ -892,7 +892,7 @@ describe('logs', () => {
         mockResults as unknown as AggregatedResult,
       );
 
-      expect(mockedStderrWrite.mock.calls).toMatchSnapshot();
+      expect(mockedStdoutWrite.mock.calls).toMatchSnapshot();
     });
 
     describe('with several files', () => {
@@ -953,7 +953,7 @@ describe('logs', () => {
           testResult.console = undefined;
         }
 
-        const output = mockedStderrWrite.mock.calls
+        const output = mockedStdoutWrite.mock.calls
           .map(([chunk]) => String(chunk))
           .join('');
         return output

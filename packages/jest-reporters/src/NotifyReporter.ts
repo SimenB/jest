@@ -26,7 +26,7 @@ export default class NotifyReporter extends BaseReporter {
   static readonly filename = __filename;
 
   constructor(globalConfig: Config.GlobalConfig, context: ReporterContext) {
-    super();
+    super(globalConfig);
     this._globalConfig = globalConfig;
     this._context = context;
   }

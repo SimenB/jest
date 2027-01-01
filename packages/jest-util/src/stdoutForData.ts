@@ -34,6 +34,21 @@ export function release(): void {
   writeToStdout = undefined;
 }
 
+/** What `callback` writes to stdout goes to stderr. */
+export function redirect(callback: () => void): void {
+  if (writeToStdout) {
+    callback();
+    return;
+  }
+
+  reserve();
+  try {
+    callback();
+  } finally {
+    release();
+  }
+}
+
 /** What `printData` writes to stdout goes there, also while it is reserved. */
 export function print(printData: () => void): void {
   if (!writeToStdout) {

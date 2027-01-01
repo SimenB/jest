@@ -80,15 +80,11 @@ async function runProjects(
 ): Promise<RunCLIResult> {
   performance.mark('jest/runCLI:start');
 
-  // If we output a JSON object, we can't write anything to stdout, since
-  // it'll break the JSON structure and it won't be valid.
-  const outputStream =
-    argv.json || argv.useStderr ? process.stderr : process.stdout;
-
   const {globalConfig, configs, hasDeprecationWarnings} = await readConfigs(
     argv,
     projects,
   );
+  const outputStream = globalConfig.useStderr ? process.stderr : process.stdout;
 
   if (globalConfig.watch || globalConfig.watchAll) {
     // `runCLI` never settles in watch mode.

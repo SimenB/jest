@@ -463,6 +463,18 @@ In Jest 30, `expect.assertions(undefined)` in a test also cancelled a count from
 
 ## Snapshots and Output Changes
 
+### The test report is printed to stdout
+
+Jest prints the whole test report to stdout, including failed tests and the summary. Jest 30 printed most of it to stderr, also when all tests passed. Errors of Jest itself, such as an invalid config, still go to stderr. The exit code tells if the run failed.
+
+Stdout carries only the data with `--json`, `--listTests`, `--collectTests` and the `text-lcov` coverage reporter. The report goes to stderr then. With `--json --outputFile=<file>`, the report goes to stdout.
+
+- If you save or filter the report, read stdout: replace `jest 2> report.txt` with `jest > report.txt`. `jest 2>&1` still gives you both.
+- If you need the report on stderr, for example because a custom reporter prints data to stdout, run Jest with [`--useStderr`](/docs/cli#--usestderr).
+- If a command that reads the report stops early, such as `jest | head`, Jest can fail with an `EPIPE` error.
+- If a custom reporter extends `BaseReporter` from `@jest/reporters`, its `log()` writes to stdout. Call `super(globalConfig)` in the constructor so that `log()` follows `--useStderr`.
+- If you use a reporter only to get the report on stdout, such as `jest-standard-reporter`, you can remove it.
+
 ### Broken snapshot files
 
 A test file now fails if its snapshot file cannot be read, for example because of a merge conflict. Without `--ci`, Jest 30 wrote the file again, so the tests passed without comparing anything, and the snapshots of skipped tests were lost.

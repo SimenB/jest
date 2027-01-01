@@ -80,7 +80,7 @@ export default class GitHubActionsReporter extends BaseReporter {
     globalConfig: Config.GlobalConfig,
     reporterOptions: {silent?: boolean} = {},
   ) {
-    super();
+    super(globalConfig);
     this.globalConfig = globalConfig;
     this.options = {
       silent:

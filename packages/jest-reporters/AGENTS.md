@@ -34,7 +34,8 @@ Constructor receives `(globalConfig, reporterOptions, reporterContext)`. `Summar
 
 ## Hard rules
 
-- Write to `stderr`, not `stdout`. `BaseReporter.log()` writes to `stderr`; preserve `stdout` for test output.
+- Write the report with `BaseReporter.log()`. It writes to `stdout`, or to `stderr` with `useStderr`. Pass `globalConfig` to `super()`, or it ignores that option.
+- Print data that other programs read, such as `text-lcov`, inside `stdoutForData.print()` from `jest-util`. `jest-core` sends everything else to `stderr` while stdout carries data.
 - Don't throw from reporter methods — catch and use `_setError()` instead.
 - `reporterContext.startRun(globalConfig)` triggers a re-run in watch mode only; don't call it outside watch mode.
 

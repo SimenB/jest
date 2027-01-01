@@ -43,7 +43,7 @@ export default class DefaultReporter extends BaseReporter {
   static readonly filename = __filename;
 
   constructor(globalConfig: Config.GlobalConfig) {
-    super();
+    super(globalConfig);
     this._globalConfig = globalConfig;
     this._clear = '';
     this._out = process.stdout.write.bind(process.stdout);
@@ -164,7 +164,7 @@ export default class DefaultReporter extends BaseReporter {
     this._status.runFinished();
     process.stdout.write = this._out;
     process.stderr.write = this._err;
-    clearLine(process.stderr);
+    clearLine(this.__getReportStream());
   }
 
   override onTestResult(

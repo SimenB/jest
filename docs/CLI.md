@@ -282,7 +282,7 @@ This option is only supported using the default `jest-circus` test runner.
 
 ### `--json`
 
-Prints the test results in JSON. This mode will send all other test output and user messages to stderr.
+Prints the test results in JSON to stdout. The test report and all other output go to stderr. With [`--outputFile`](#--outputfilefilename), the JSON goes to the file, and the test report stays on stdout.
 
 ### `--lastCommit`
 
@@ -545,7 +545,7 @@ Alias: `-u`. Use this flag to re-record every snapshot that fails during this te
 
 ### `--useStderr`
 
-Divert all output to stderr.
+Print the test report to stderr, including the coverage tables. Without this flag, Jest prints the report to stdout, unless stdout carries data: with `--json`, `--listTests`, `--collectTests` or the `text-lcov` coverage reporter. Data is always printed to stdout, and Jest's own errors to stderr.
 
 ### `--verbose`
 

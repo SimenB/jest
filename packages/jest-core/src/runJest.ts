@@ -341,7 +341,7 @@ export default async function runJest({
     const results = await scheduler.scheduleTests(allTests, testWatcher);
 
     if (!globalConfig.json) {
-      stdoutForData.print(() => printCollectedResults(results, outputStream));
+      stdoutForData.print(() => printCollectedResults(results, process.stdout));
     }
 
     return {

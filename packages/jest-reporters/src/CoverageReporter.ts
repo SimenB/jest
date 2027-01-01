@@ -53,6 +53,9 @@ type V8Script = {
 const FAIL_COLOR = chalk.bold.red;
 const RUNNING_TEST_COLOR = chalk.bold.dim;
 
+// Istanbul prints these to stdout for people to read. `text-lcov` is data.
+const TEXT_REPORTS = new Set<string>(['teamcity', 'text', 'text-summary']);
+
 function getMaxCols(): number {
   if (process.stdout.columns) {
     return process.stdout.columns;
@@ -250,7 +253,7 @@ export default class CoverageReporter extends BaseReporter {
   static readonly filename = __filename;
 
   constructor(globalConfig: Config.GlobalConfig, context: ReporterContext) {
-    super();
+    super(globalConfig);
     this._context = context;
     this._coverageMap = istanbulCoverage.createCoverageMap({});
     this._coverageMerger = new CoverageMerger(this._coverageMap);
@@ -465,6 +468,8 @@ export default class CoverageReporter extends BaseReporter {
         });
         if (reporter === 'text-lcov' && !this._printsJSONToStdout()) {
           stdoutForData.print(() => report.execute(reportContext));
+        } else if (this._globalConfig.useStderr && TEXT_REPORTS.has(reporter)) {
+          stdoutForData.redirect(() => report.execute(reportContext));
         } else {
           report.execute(reportContext);
         }
@@ -556,7 +561,7 @@ export default class CoverageReporter extends BaseReporter {
     }
 
     if (isInteractive) {
-      process.stderr.write(
+      this.__getReportStream().write(
         RUNNING_TEST_COLOR('Running coverage on untested files...'),
       );
     }
@@ -623,7 +628,7 @@ export default class CoverageReporter extends BaseReporter {
     }
 
     if (isInteractive) {
-      clearLine(process.stderr);
+      clearLine(this.__getReportStream());
     }
 
     if (worker && 'end' in worker && typeof worker.end === 'function') {

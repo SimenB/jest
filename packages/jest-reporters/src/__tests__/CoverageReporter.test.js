@@ -1409,7 +1409,7 @@ describe('onRunComplete', () => {
       ['shows a message', 'some files are untested', 1, 1],
       ['shows no message', 'every file has coverage', files.length, 0],
     ])('%s when %s', async (_, __, coveredCount, messageCount) => {
-      const write = jest.spyOn(process.stderr, 'write').mockReturnValue(true);
+      const write = jest.spyOn(process.stdout, 'write').mockReturnValue(true);
       mockIsInteractive = true;
       let messages;
       try {

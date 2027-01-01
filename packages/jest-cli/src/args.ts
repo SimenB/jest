@@ -401,8 +401,8 @@ export const options: {[key: string]: Options} = {
   },
   json: {
     description:
-      'Prints the test results in JSON. This mode will send all ' +
-      'other test output and user messages to stderr.',
+      'Prints the test results in JSON to stdout, and all other output ' +
+      'to stderr. Use `--outputFile` to write the JSON to a file.',
     type: 'boolean',
   },
   lastCommit: {
@@ -815,7 +815,7 @@ export const options: {[key: string]: Options} = {
     type: 'boolean',
   },
   useStderr: {
-    description: 'Divert all output to stderr.',
+    description: 'Print the test report to stderr.',
     type: 'boolean',
   },
   verbose: {

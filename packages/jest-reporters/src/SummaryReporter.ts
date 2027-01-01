@@ -39,7 +39,7 @@ export default class SummaryReporter extends BaseReporter {
     globalConfig: Config.GlobalConfig,
     options?: SummaryReporterOptions,
   ) {
-    super();
+    super(globalConfig);
     this._globalConfig = globalConfig;
     this._estimatedTime = 0;
     this._validateOptions(options);
@@ -168,8 +168,8 @@ export default class SummaryReporter extends BaseReporter {
     for (const testResult of aggregatedResults.testResults) {
       const {failureMessage} = testResult;
       if (failureMessage) {
-        process.stderr.write(
-          `${getResultHeader(testResult, globalConfig)}\n${failureMessage}\n`,
+        this.log(
+          `${getResultHeader(testResult, globalConfig)}\n${failureMessage}`,
         );
       }
     }

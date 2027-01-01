@@ -13,6 +13,7 @@ import type {
   TestContext,
   TestResult,
 } from '@jest/test-result';
+import type {Config} from '@jest/types';
 import {isInteractive, preRunMessage} from 'jest-util';
 import type {Reporter, ReporterOnStartOptions} from './types';
 
@@ -20,16 +21,21 @@ const {remove: preRunMessageRemove} = preRunMessage;
 
 export default class BaseReporter implements Reporter {
   private _error?: Error;
+  private readonly _useStderr: boolean;
+
+  constructor(globalConfig?: Config.GlobalConfig) {
+    this._useStderr = globalConfig?.useStderr ?? false;
+  }
 
   log(message: string): void {
-    process.stderr.write(`${message}\n`);
+    this.__getReportStream().write(`${message}\n`);
   }
 
   onRunStart(
     _results?: AggregatedResult,
     _options?: ReporterOnStartOptions,
   ): void {
-    preRunMessageRemove(process.stderr);
+    preRunMessageRemove(this.__getReportStream());
   }
 
   /* eslint-disable @typescript-eslint/no-empty-function */
@@ -57,6 +63,10 @@ export default class BaseReporter implements Reporter {
   // define whether the test run was successful or failed.
   getLastError(): Error | undefined {
     return this._error;
+  }
+
+  protected __getReportStream(): WriteStream {
+    return this._useStderr ? process.stderr : process.stdout;
   }
 
   protected __beginSynchronizedUpdate(write: WriteStream['write']): void {

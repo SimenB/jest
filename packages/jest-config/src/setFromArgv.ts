@@ -43,7 +43,10 @@ export default function setFromArgv(
           options.collectCoverage = argv[key];
           break;
         case 'json':
-          options.useStderr = argv[key];
+          // The results go to stdout.
+          if (argv.json && !argv.outputFile) {
+            options.useStderr = true;
+          }
           break;
         case 'watchAll':
           options.watch = false;
