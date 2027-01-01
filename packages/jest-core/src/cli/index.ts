@@ -315,7 +315,7 @@ const runWithoutWatch = async (
       },
       testWatcher: new TestWatcher({isWatchMode: false}),
     });
-    return getResultsOrExit(outcome, globalConfig, outputStream);
+    return getResultsOrExit(outcome, globalConfig);
   };
   return run();
 };

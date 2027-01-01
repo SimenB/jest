@@ -286,7 +286,7 @@ describe('--findRelatedTests flag', () => {
     const result = runJest(DIR, ['--findRelatedTests', 'b.js']);
 
     // Neither a.js or b.js should be in the report
-    expect(result.stdout).toMatch('No tests found');
-    expect(result.stderr).toBe('');
+    expect(result.stderr).toMatch('No tests found');
+    expect(result.stdout).toBe('');
   });
 });

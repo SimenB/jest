@@ -12,13 +12,13 @@ const DIR = path.resolve(__dirname, '../no-tests-found-test');
 
 describe('No tests are found', () => {
   test('fails the test suite in standard situation', () => {
-    const {exitCode, stdout} = runJest(DIR, [
+    const {exitCode, stderr} = runJest(DIR, [
       '--testPathPatterns',
       '/non/existing/path/',
     ]);
 
-    expect(stdout).toContain('No tests found, exiting with code 1');
-    expect(stdout).toContain(
+    expect(stderr).toContain('No tests found, exiting with code 1');
+    expect(stderr).toContain(
       'Run with `--passWithNoTests` to exit with code 0',
     );
     expect(exitCode).toBe(1);
@@ -66,13 +66,13 @@ describe('No tests are found', () => {
 
   test('fails the test suite if using --findRelatedTests', () => {
     // Since there are no files in DIR no tests will be found
-    const {exitCode, stdout} = runJest(DIR, [
+    const {exitCode, stderr} = runJest(DIR, [
       '--findRelatedTests',
       '/non/existing/path',
     ]);
 
-    expect(stdout).toContain('No tests found, exiting with code 1');
-    expect(stdout).toContain(
+    expect(stderr).toContain('No tests found, exiting with code 1');
+    expect(stderr).toContain(
       'Run with `--passWithNoTests` to exit with code 0',
     );
     expect(exitCode).toBe(1);

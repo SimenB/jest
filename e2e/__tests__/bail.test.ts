@@ -50,9 +50,9 @@ test.each([
 });
 
 test('keeps the path pattern after the number', () => {
-  const {exitCode, stdout} = runJest(DIR, ['--bail=2', 'false']);
+  const {exitCode, stderr} = runJest(DIR, ['--bail=2', 'false']);
 
-  expect(stdout).toContain('Pattern: false - 0 matches');
+  expect(stderr).toContain('Pattern: false - 0 matches');
   expect(exitCode).toBe(1);
 });
 

@@ -73,9 +73,9 @@ test('Node crawler picks up symlinked files when using the fdir crawler', () => 
 });
 
 test('Node crawler does not pick up symlinked files by default', () => {
-  const {stdout, stderr, exitCode} = runJest(DIR, ['--no-watchman']);
-  expect(stdout).toContain('No tests found, exiting with code 1');
-  expect(stderr).toBe('');
+  const {stderr, stdout, exitCode} = runJest(DIR, ['--no-watchman']);
+  expect(stderr).toContain('No tests found, exiting with code 1');
+  expect(stdout).toBe('');
   expect(exitCode).toBe(1);
 });
 
@@ -104,13 +104,13 @@ test('Node crawler does not crawl into symlinked directories', () => {
     '--haste={"enableSymlinks": true}',
     '--haste={"enableSymlinks": true, "forceNodeFilesystemAPI": true}',
   ]) {
-    const {stdout, stderr, exitCode} = runJest(DIR, [
+    const {stderr, stdout, exitCode} = runJest(DIR, [
       hasteConfig,
       '--no-watchman',
     ]);
 
-    expect(stdout).toContain('No tests found, exiting with code 1');
-    expect(stderr).toBe('');
+    expect(stderr).toContain('No tests found, exiting with code 1');
+    expect(stdout).toBe('');
     expect(exitCode).toBe(1);
   }
 });

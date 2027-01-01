@@ -5,9 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type {WriteStream} from 'node:tty';
 import chalk from 'chalk';
-import {CustomConsole} from '@jest/console';
 import {
   type AggregatedResult,
   makeEmptyAggregatedTestResult,
@@ -42,7 +40,6 @@ export async function exitIfChangedFilesFailed(
 export default async function getResultsOrExit(
   outcome: RunOutcome,
   globalConfig: Config.GlobalConfig,
-  outputStream: WriteStream,
 ): Promise<AggregatedResult> {
   switch (outcome.kind) {
     case 'completed':
@@ -65,7 +62,7 @@ export default async function getResultsOrExit(
       );
       return exitAndWait(1);
     case 'no-tests':
-      new CustomConsole(outputStream, outputStream).error(outcome.message);
+      console.error(outcome.message);
       return exitAndWait(1);
   }
 }

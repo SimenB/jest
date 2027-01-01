@@ -7,8 +7,6 @@
 
 import {tmpdir} from 'node:os';
 import * as path from 'node:path';
-import {Writable} from 'node:stream';
-import type {WriteStream} from 'node:tty';
 import {stripVTControlCharacters as stripAnsi} from 'node:util';
 import exit from 'exit-x';
 import * as fs from 'graceful-fs';
@@ -21,14 +19,6 @@ jest.mock('exit-x', () => jest.fn());
 
 const globalConfig = makeGlobalConfig({testFailureExitCode: 7});
 
-let output: string;
-const outputStream = new Writable({
-  write(chunk, _encoding, callback) {
-    output += chunk;
-    callback();
-  },
-}) as WriteStream;
-
 const changedFilesFailure = {
   kind: 'changed-files-failed',
   message: 'fatal: bad revision',
@@ -38,7 +28,6 @@ let consoleError: jest.Spied<typeof console.error>;
 let processExit: jest.Spied<typeof process.exit>;
 
 beforeEach(() => {
-  output = '';
   jest.mocked(exit).mockClear();
   consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
   processExit = jest
@@ -66,7 +55,7 @@ async function expectExit(
   config = globalConfig,
 ) {
   const onReturn = jest.fn();
-  void getResultsOrExit(outcome, config, outputStream).then(onReturn);
+  void getResultsOrExit(outcome, config).then(onReturn);
   await new Promise(resolve => setImmediate(resolve));
 
   expect(exit).toHaveBeenCalledTimes(1);
@@ -81,7 +70,7 @@ describe('getResultsOrExit', () => {
       const results = makeEmptyAggregatedTestResult();
 
       await expect(
-        getResultsOrExit({kind, results}, globalConfig, outputStream),
+        getResultsOrExit({kind, results}, globalConfig),
       ).resolves.toBe(results);
       expect(processExit).not.toHaveBeenCalled();
     },
@@ -105,10 +94,9 @@ describe('getResultsOrExit', () => {
 
         try {
           await expect(
-            getResultsOrExit(outcome, makeGlobalConfig({json}), outputStream),
+            getResultsOrExit(outcome, makeGlobalConfig({json})),
           ).resolves.toEqual(makeEmptyAggregatedTestResult());
           expect(consoleLog.mock.calls).toEqual([[expected]]);
-          expect(output).toBe('');
         } finally {
           consoleLog.mockRestore();
         }
@@ -120,11 +108,7 @@ describe('getResultsOrExit', () => {
       const outputFile = path.join(directory, 'tests.txt');
 
       try {
-        await getResultsOrExit(
-          outcome,
-          makeGlobalConfig({outputFile}),
-          outputStream,
-        );
+        await getResultsOrExit(outcome, makeGlobalConfig({outputFile}));
 
         expect(fs.readFileSync(outputFile, 'utf8')).toBe(
           '/a.test.js\n/b.test.js',
@@ -140,12 +124,11 @@ describe('getResultsOrExit', () => {
       {kind: 'bailed', results: makeEmptyAggregatedTestResult()},
       7,
     );
-    expect(output).toBe('');
   });
 
-  test('prints the message to the output stream and exits with 1 without tests', async () => {
+  test('prints the message as an error and exits with 1 without tests', async () => {
     await expectExit({kind: 'no-tests', message: 'No tests found'}, 1);
-    expect(output).toBe('No tests found\n');
+    expect(consoleError.mock.calls).toEqual([['No tests found']]);
   });
 
   test.each([
@@ -182,7 +165,7 @@ describe('getResultsOrExit', () => {
   );
 
   test('prints why the changed files are not known and exits with 1', async () => {
-    await getResultsOrExit(changedFilesFailure, globalConfig, outputStream);
+    await getResultsOrExit(changedFilesFailure, globalConfig);
 
     expectChangedFilesExit();
   });

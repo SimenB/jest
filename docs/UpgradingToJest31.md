@@ -465,7 +465,7 @@ In Jest 30, `expect.assertions(undefined)` in a test also cancelled a count from
 
 ### The test report is printed to stdout
 
-Jest prints the whole test report to stdout, including failed tests and the summary. Jest 30 printed most of it to stderr, also when all tests passed. Errors of Jest itself, such as an invalid config, still go to stderr. The exit code tells if the run failed.
+Jest prints the whole test report to stdout, including failed tests and the summary. Jest 30 printed most of it to stderr, also when all tests passed. Errors of Jest itself go to stderr, such as an invalid config, or no tests found when that makes the run fail. The exit code tells if the run failed.
 
 Stdout carries only the data with `--json`, `--listTests`, `--collectTests` and the `text-lcov` coverage reporter. The report goes to stderr then. With `--json --outputFile=<file>`, the report goes to stdout.
 

@@ -81,7 +81,7 @@ test.each(failedTestContents)(
 
     // No test should run
     ({stdout, stderr} = runJest(DIR, ['--onlyFailures']));
-    expect(stdout).toBe('No failed test found.');
-    expect(stderr).toBe('');
+    expect(stderr).toBe('No failed test found.');
+    expect(stdout).toBe('');
   },
 );

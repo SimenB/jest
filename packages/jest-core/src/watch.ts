@@ -174,7 +174,7 @@ export default async function watch(
       activePlugin = null;
     },
     onOutcome: (outcome, globalConfig) =>
-      getResultsOrExit(outcome, globalConfig, outputStream),
+      getResultsOrExit(outcome, globalConfig),
     onRunComplete: globalConfig => {
       // Do not show any Watch Usage related stuff when running in a
       // non-interactive environment

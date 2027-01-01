@@ -148,7 +148,7 @@ test('"No tests found" message for projects', () => {
     'project2/file1.js': SAMPLE_FILE_CONTENT,
     'project2/jest.config.js': "module.exports = {rootDir: './'}",
   });
-  const {stdout: verboseOutput} = runJest(DIR, [
+  const {stderr: verboseOutput} = runJest(DIR, [
     '--no-watchman',
     'xyz321',
     '--verbose',
@@ -157,14 +157,14 @@ test('"No tests found" message for projects', () => {
     'project2',
   ]);
   expect(verboseOutput).toContain('Pattern: xyz321 - 0 matches');
-  const {stdout} = runJest(DIR, [
+  const {stderr} = runJest(DIR, [
     '--no-watchman',
     'xyz321',
     '--projects',
     'project1',
     'project2',
   ]);
-  expect(stdout).toContain(
+  expect(stderr).toContain(
     '  6 files checked across 2 projects. ' +
       'Run with `--verbose` for more details.',
   );

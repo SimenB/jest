@@ -19,7 +19,7 @@ test('config as JSON', () => {
   ]);
 
   expect(result.exitCode).toBe(1);
-  expect(result.stdout).toMatch('No tests found');
+  expect(result.stderr).toMatch('No tests found');
 });
 
 test('works with sane config JSON', () => {

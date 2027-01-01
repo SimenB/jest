@@ -30,7 +30,7 @@ test('runs tests by exact path', () => {
 
   // When running with the flag and a pattern, no test is found.
   const run2 = runJest(DIR, ['--runTestsByPath', '__tests__/t']);
-  expect(run2.stdout).toMatch(/no tests found/i);
+  expect(run2.stderr).toMatch(/no tests found/i);
 
   // When ran without the flag and a pattern, both tests are found.
   const run3 = runJest(DIR, ['__tests__/t']);
