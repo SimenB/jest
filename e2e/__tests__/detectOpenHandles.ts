@@ -7,10 +7,6 @@
 
 import runJest, {runContinuous} from '../runJest';
 
-function getTextAfterTest(stderr: string) {
-  return (stderr.split(/Ran all test suites(.*)\n/, 3)[2] || '').trim();
-}
-
 beforeAll(() => {
   jest.retryTimes(3);
 });
@@ -23,7 +19,7 @@ it('prints message about flag on slow tests', async () => {
     ),
   );
   const {stderr} = await run.end();
-  const textAfterTest = getTextAfterTest(stderr);
+  const textAfterTest = stderr.trim();
 
   expect(textAfterTest).toMatchSnapshot();
 });
@@ -37,7 +33,7 @@ it('prints message about flag on slow tests with a custom timeout', async () => 
     stderr.includes('Jest did not exit 0.5 seconds'),
   );
   const {stderr} = await run.end();
-  const textAfterTest = getTextAfterTest(stderr);
+  const textAfterTest = stderr.trim();
 
   expect(textAfterTest).toMatchSnapshot();
 });
@@ -46,7 +42,7 @@ it('prints message about flag on forceExit', async () => {
   const run = runContinuous('detect-open-handles', ['outside', '--forceExit']);
   await run.waitUntil(({stderr}) => stderr.includes('Force exiting Jest'));
   const {stderr} = await run.end();
-  const textAfterTest = getTextAfterTest(stderr);
+  const textAfterTest = stderr.trim();
 
   expect(textAfterTest).toMatchSnapshot();
 });
@@ -58,7 +54,7 @@ it('prints out info about open handlers', async () => {
   ]);
   await run.waitUntil(({stderr}) => stderr.includes('Jest has detected'));
   const {stderr} = await run.end();
-  const textAfterTest = getTextAfterTest(stderr);
+  const textAfterTest = stderr.trim();
 
   expect(textAfterTest).toMatchSnapshot();
 });
@@ -69,7 +65,7 @@ it('does not report promises', () => {
     'promise',
     '--detectOpenHandles',
   ]);
-  const textAfterTest = getTextAfterTest(stderr);
+  const textAfterTest = stderr.trim();
 
   expect(textAfterTest).toBe('');
 });
@@ -80,7 +76,7 @@ it('does not report crypto random data', () => {
     'crypto',
     '--detectOpenHandles',
   ]);
-  const textAfterTest = getTextAfterTest(stderr);
+  const textAfterTest = stderr.trim();
 
   expect(textAfterTest).toBe('');
 });
@@ -90,7 +86,7 @@ it('does not report ELD histograms', () => {
     'histogram',
     '--detectOpenHandles',
   ]);
-  const textAfterTest = getTextAfterTest(stderr);
+  const textAfterTest = stderr.trim();
 
   expect(textAfterTest).toBe('');
 });
@@ -105,7 +101,7 @@ describe('notify', () => {
 
     // The test here is basically that it exits cleanly without reporting anything (does not need `until`)
     const {stderr} = runJest('detect-open-handles', ['notify', '--notify']);
-    const textAfterTest = getTextAfterTest(stderr);
+    const textAfterTest = stderr.trim();
 
     expect(textAfterTest).toBe('');
   });
@@ -117,7 +113,7 @@ it('does not report timeouts using unref', () => {
     'unref',
     '--detectOpenHandles',
   ]);
-  const textAfterTest = getTextAfterTest(stderr);
+  const textAfterTest = stderr.trim();
 
   expect(textAfterTest).toBe('');
 });
@@ -127,7 +123,7 @@ it('does not report child_process using unref', () => {
     'child_process',
     '--detectOpenHandles',
   ]);
-  const textAfterTest = getTextAfterTest(stderr);
+  const textAfterTest = stderr.trim();
 
   expect(exitCode).toBe(0);
   expect(textAfterTest).toBe('');
@@ -139,7 +135,7 @@ it('does not report worker using unref', () => {
     '__tests__/worker',
     '--detectOpenHandles',
   ]);
-  const textAfterTest = getTextAfterTest(stderr);
+  const textAfterTest = stderr.trim();
 
   expect(textAfterTest).toBe('');
 });
@@ -151,7 +147,7 @@ it('prints out info about open handlers from inside tests', async () => {
   ]);
   await run.waitUntil(({stderr}) => stderr.includes('Jest has detected'));
   const {stderr} = await run.end();
-  const textAfterTest = getTextAfterTest(stderr);
+  const textAfterTest = stderr.trim();
 
   expect(textAfterTest).toMatchSnapshot();
 });
@@ -163,7 +159,7 @@ it('prints out info about open handlers from tests with a `done` callback', asyn
   ]);
   await run.waitUntil(({stderr}) => stderr.includes('Jest has detected'));
   const {stderr} = await run.end();
-  const textAfterTest = getTextAfterTest(stderr);
+  const textAfterTest = stderr.trim();
 
   expect(textAfterTest).toMatchSnapshot();
 });
@@ -175,7 +171,7 @@ it('prints out info about open handlers from lifecycle functions with a `done` c
   ]);
   await run.waitUntil(({stderr}) => stderr.includes('Jest has detected'));
   const {stderr} = await run.end();
-  let textAfterTest = getTextAfterTest(stderr);
+  let textAfterTest = stderr.trim();
 
   // Circus and Jasmine have different contexts, leading to slightly different
   // names for call stack functions. The difference shouldn't be problematic
@@ -193,9 +189,9 @@ it('does not print info about open handlers for a server that is already closed'
     'recently-closed',
     '--detectOpenHandles',
   ]);
-  await run.waitUntil(({stderr}) => stderr.includes('Ran all test suites'));
+  await run.waitUntil(({stdout}) => stdout.includes('Ran all test suites'));
   const {stderr} = await run.end();
-  const textAfterTest = getTextAfterTest(stderr);
+  const textAfterTest = stderr.trim();
 
   expect(textAfterTest).toMatchSnapshot();
 });

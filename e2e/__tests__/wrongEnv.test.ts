@@ -11,7 +11,7 @@ import runJest from '../runJest';
 function assertFailuresAndSnapshot(args: Array<string>) {
   const result = runJest('wrong-env', args);
   expect(result.exitCode).toBe(1);
-  expect(extractSummary(result.stderr).rest).toMatchSnapshot();
+  expect(extractSummary(result.stdout).rest).toMatchSnapshot();
 }
 
 describe('Wrong globals for environment', () => {

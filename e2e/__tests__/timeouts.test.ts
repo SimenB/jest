@@ -28,8 +28,8 @@ test('exceeds the timeout', () => {
     'package.json': '{}',
   });
 
-  const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false']);
-  const {rest, summary} = extractSummary(stderr);
+  const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false']);
+  const {rest, summary} = extractSummary(stdout);
   const regexToMatch =
     process.env.JEST_JASMINE === '1'
       ? /(Async callback was not invoked within the 20 ms timeout specified by jest\.setTimeout\.)/
@@ -55,8 +55,8 @@ test('does not exceed the timeout', () => {
     'package.json': '{}',
   });
 
-  const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false']);
-  const {rest, summary} = extractSummary(stderr);
+  const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false']);
+  const {rest, summary} = extractSummary(stdout);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
   expect(exitCode).toBe(0);
@@ -75,12 +75,12 @@ test('exceeds the command line testTimeout', () => {
     'package.json': '{}',
   });
 
-  const {stderr, exitCode} = runJest(DIR, [
+  const {stdout, exitCode} = runJest(DIR, [
     '-w=1',
     '--ci=false',
     '--testTimeout=200',
   ]);
-  const {rest, summary} = extractSummary(stderr);
+  const {rest, summary} = extractSummary(stdout);
   const regexToMatch =
     process.env.JEST_JASMINE === '1'
       ? /(Async callback was not invoked within the 200 ms timeout specified by jest\.setTimeout\.)/
@@ -103,12 +103,12 @@ test('does not exceed the command line testTimeout', () => {
     'package.json': '{}',
   });
 
-  const {stderr, exitCode} = runJest(DIR, [
+  const {stdout, exitCode} = runJest(DIR, [
     '-w=1',
     '--ci=false',
     '--testTimeout=1000',
   ]);
-  const {rest, summary} = extractSummary(stderr);
+  const {rest, summary} = extractSummary(stdout);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
   expect(exitCode).toBe(0);
@@ -133,8 +133,8 @@ test('exceeds the testTimeout of a project config', () => {
     }),
   });
 
-  const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false']);
-  const {rest, summary} = extractSummary(stderr);
+  const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false']);
+  const {rest, summary} = extractSummary(stdout);
   const regexToMatch =
     process.env.JEST_JASMINE === '1'
       ? /(Async callback was not invoked within the 200 ms timeout specified by jest\.setTimeout\.)/
@@ -173,8 +173,8 @@ test('falls back to the root testTimeout for a project that does not set one', (
     }),
   });
 
-  const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false']);
-  const {rest, summary} = extractSummary(stderr);
+  const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false']);
+  const {rest, summary} = extractSummary(stdout);
   expect(rest).toMatch('● uses the root timeout');
   expect(rest).not.toMatch('● uses the project timeout');
   expect(summary).toMatch('Tests:       1 failed, 1 passed, 2 total');
@@ -194,8 +194,8 @@ test('exceeds the timeout parameter', () => {
     'package.json': '{}',
   });
 
-  const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false']);
-  const {rest, summary} = extractSummary(stderr);
+  const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false']);
+  const {rest, summary} = extractSummary(stdout);
   const regexToMatch =
     process.env.JEST_JASMINE === '1'
       ? /(Async callback was not invoked within the 200 ms timeout specified by jest\.setTimeout\.)/
@@ -218,8 +218,8 @@ test('does not exceed the timeout parameter', () => {
     'package.json': '{}',
   });
 
-  const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false']);
-  const {rest, summary} = extractSummary(stderr);
+  const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false']);
+  const {rest, summary} = extractSummary(stdout);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
   expect(exitCode).toBe(0);
@@ -237,8 +237,8 @@ test('exceeds the timeout specifying that `done` has not been called', () => {
     'package.json': '{}',
   });
 
-  const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false']);
-  const {rest, summary} = extractSummary(stderr);
+  const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false']);
+  const {rest, summary} = extractSummary(stdout);
   const regexToMatch =
     process.env.JEST_JASMINE === '1'
       ? /(Async callback was not invoked within the 20 ms timeout specified by jest\.setTimeout\.)/
@@ -281,12 +281,12 @@ describe('`jest.setTimeout` called by a running test or hook', () => {
   const sleep =
     'const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));';
   const runWithTimeout = (testTimeout: number) => {
-    const {stderr, exitCode} = runJest(DIR, [
+    const {stdout, exitCode} = runJest(DIR, [
       '-w=1',
       '--ci=false',
       `--testTimeout=${testTimeout}`,
     ]);
-    return {...extractSummary(stderr), exitCode};
+    return {...extractSummary(stdout), exitCode};
   };
 
   test('applies to the test', () => {

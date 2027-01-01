@@ -9,11 +9,11 @@ import {extractSummary} from '../Utils';
 import runJest from '../runJest';
 
 test('require + import of the same .cjs inside isolateModulesAsync keep distinct cache slots', () => {
-  const {exitCode, stderr} = runJest('isolate-modules-cjs-esm', [], {
+  const {exitCode, stdout} = runJest('isolate-modules-cjs-esm', [], {
     nodeOptions: '--experimental-vm-modules --no-warnings',
   });
 
-  const {summary} = extractSummary(stderr);
+  const {summary} = extractSummary(stdout);
   expect(summary).toMatchSnapshot();
   expect(exitCode).toBe(0);
 });

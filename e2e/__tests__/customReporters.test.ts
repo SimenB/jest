@@ -69,6 +69,7 @@ describe('Custom Reporters Integration', () => {
       JSON.stringify({
         reporters: ['default', '<rootDir>/reporters/TestReporter.js'],
       }),
+      '--useStderr',
       'add.test.js',
     ]);
 

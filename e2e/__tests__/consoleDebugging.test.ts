@@ -13,10 +13,10 @@ test('console debugging with --verbose', () => {
     '--noStackTrace',
     '--no-cache',
   ]);
-  const {summary, rest} = extractSummary(stderr);
+  const {summary, rest} = extractSummary(stdout);
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(stderr).toBe('');
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
 });

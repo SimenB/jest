@@ -59,15 +59,15 @@ test.each(failedTestContents)(
     let stdout, stderr;
 
     ({stdout, stderr} = runJest(DIR));
-    expect(stdout).toBe('');
-    expect(stderr).toMatch('FAIL __tests__/a.js');
-    expect(stderr).toMatch('PASS __tests__/b.js');
+    expect(stderr).toBe('');
+    expect(stdout).toMatch('FAIL __tests__/a.js');
+    expect(stdout).toMatch('PASS __tests__/b.js');
 
     // only the failed test should run and it should fail
     ({stdout, stderr} = runJest(DIR, ['--onlyFailures']));
-    expect(stdout).toBe('');
-    expect(stderr).toMatch('FAIL __tests__/a.js');
-    expect(stderr).not.toMatch('__tests__/b.js');
+    expect(stderr).toBe('');
+    expect(stdout).toMatch('FAIL __tests__/a.js');
+    expect(stdout).not.toMatch('__tests__/b.js');
 
     // fix the failing test
     const data = "test('bar 1', () => { expect('bar').toBe('bar'); })";
@@ -75,9 +75,9 @@ test.each(failedTestContents)(
 
     // only the failed test should run and it should pass
     ({stdout, stderr} = runJest(DIR, ['--onlyFailures']));
-    expect(stdout).toBe('');
-    expect(stderr).toMatch('PASS __tests__/a.js');
-    expect(stderr).not.toMatch('__tests__/b.js');
+    expect(stderr).toBe('');
+    expect(stdout).toMatch('PASS __tests__/a.js');
+    expect(stdout).not.toMatch('__tests__/b.js');
 
     // No test should run
     ({stdout, stderr} = runJest(DIR, ['--onlyFailures']));

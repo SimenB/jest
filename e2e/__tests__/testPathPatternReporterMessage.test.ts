@@ -22,17 +22,17 @@ test('prints a message with path pattern at the end', () => {
     '__tests__/b.test.js': "test('b', () => {});",
     'package.json': '{}',
   });
-  let stderr;
+  let stdout;
 
-  ({stderr} = runJest(DIR, ['a']));
-  expect(stderr).toMatch('Ran all test suites matching a');
+  ({stdout} = runJest(DIR, ['a']));
+  expect(stdout).toMatch('Ran all test suites matching a');
 
-  ({stderr} = runJest(DIR, ['a', 'b']));
-  expect(stderr).toMatch('Ran all test suites matching a|b');
+  ({stdout} = runJest(DIR, ['a', 'b']));
+  expect(stdout).toMatch('Ran all test suites matching a|b');
 
-  ({stderr} = runJest(DIR, ['--testPathPatterns', 'a']));
-  expect(stderr).toMatch('Ran all test suites matching a');
+  ({stdout} = runJest(DIR, ['--testPathPatterns', 'a']));
+  expect(stdout).toMatch('Ran all test suites matching a');
 
-  ({stderr} = runJest(DIR, ['--testPathPatterns', 'a|b']));
-  expect(stderr).toMatch('Ran all test suites matching a|b');
+  ({stdout} = runJest(DIR, ['--testPathPatterns', 'a|b']));
+  expect(stdout).toMatch('Ran all test suites matching a|b');
 });

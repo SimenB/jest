@@ -26,7 +26,7 @@ it('errors if describe returns a Promise', () => {
   ]);
 
   expect(result.exitCode).toBe(1);
-  expect(extractMessage(result.stderr)).toMatchSnapshot();
+  expect(extractMessage(result.stdout)).toMatchSnapshot();
 });
 
 it('errors if describe returns something', () => {
@@ -35,12 +35,12 @@ it('errors if describe returns something', () => {
   ]);
 
   expect(result.exitCode).toBe(1);
-  expect(extractMessage(result.stderr)).toMatchSnapshot();
+  expect(extractMessage(result.stdout)).toMatchSnapshot();
 });
 
 it('errors if describe throws', () => {
   const result = runJest('declaration-errors', ['describeThrow.test.js']);
 
   expect(result.exitCode).toBe(1);
-  expect(result.stderr).toContain('whoops');
+  expect(result.stdout).toContain('whoops');
 });

@@ -124,11 +124,11 @@ describe('Snapshot', () => {
       '--ci=false',
       'snapshot.test.js',
     ]);
-    let stderr = result.stderr;
+    let stdout = result.stdout;
 
-    expect(stderr).toMatch('1 snapshot written');
+    expect(stdout).toMatch('1 snapshot written');
     expect(result.exitCode).toBe(0);
-    expect(extractSummary(stderr).summary).toMatchSnapshot();
+    expect(extractSummary(stdout).summary).toMatchSnapshot();
 
     // Write the second snapshot
     const testData =
@@ -143,10 +143,10 @@ describe('Snapshot', () => {
       '--updateSnapshot',
       'snapshot.test.js',
     ]);
-    stderr = result.stderr;
+    stdout = result.stdout;
 
-    expect(stderr).toMatch('1 snapshot written');
-    expect(extractSummary(stderr).summary).toMatchSnapshot();
+    expect(stdout).toMatch('1 snapshot written');
+    expect(extractSummary(stdout).summary).toMatchSnapshot();
     expect(result.exitCode).toBe(0);
 
     // Now let's check again if everything still passes.
@@ -156,10 +156,10 @@ describe('Snapshot', () => {
       '--ci=false',
       'snapshot.test.js',
     ]);
-    stderr = result.stderr;
+    stdout = result.stdout;
 
-    expect(stderr).not.toMatch('Snapshot Summary');
-    expect(extractSummary(stderr).summary).toMatchSnapshot();
+    expect(stdout).not.toMatch('Snapshot Summary');
+    expect(extractSummary(stdout).summary).toMatchSnapshot();
     expect(result.exitCode).toBe(0);
   });
 
@@ -170,23 +170,23 @@ describe('Snapshot', () => {
       '--ci=false',
       'snapshotEscapeRegex.js',
     ]);
-    let stderr = result.stderr;
+    let stdout = result.stdout;
 
-    expect(stderr).toMatch('2 snapshots written from 1 test suite.');
+    expect(stdout).toMatch('2 snapshots written from 1 test suite.');
     expect(result.exitCode).toBe(0);
-    expect(extractSummary(stderr).summary).toMatchSnapshot();
+    expect(extractSummary(stdout).summary).toMatchSnapshot();
 
     result = runJest('snapshot-escape', [
       '-w=1',
       '--ci=false',
       'snapshotEscapeRegex.js',
     ]);
-    stderr = result.stderr;
+    stdout = result.stdout;
 
     // Make sure we aren't writing a snapshot this time which would
     // indicate that the snapshot couldn't be loaded properly.
-    expect(stderr).not.toMatch('Snapshot Summary');
-    expect(extractSummary(stderr).summary).toMatchSnapshot();
+    expect(stdout).not.toMatch('Snapshot Summary');
+    expect(extractSummary(stdout).summary).toMatchSnapshot();
     expect(result.exitCode).toBe(0);
   });
 
@@ -197,23 +197,23 @@ describe('Snapshot', () => {
       '--ci=false',
       'snapshotEscapeSubstitution.test.js',
     ]);
-    let stderr = result.stderr;
+    let stdout = result.stdout;
 
-    expect(stderr).toMatch('1 snapshot written');
+    expect(stdout).toMatch('1 snapshot written');
     expect(result.exitCode).toBe(0);
-    expect(extractSummary(stderr).summary).toMatchSnapshot();
+    expect(extractSummary(stdout).summary).toMatchSnapshot();
 
     result = runJest('snapshot-escape', [
       '-w=1',
       '--ci=false',
       'snapshotEscapeSubstitution.test.js',
     ]);
-    stderr = result.stderr;
+    stdout = result.stdout;
 
     // Make sure we aren't writing a snapshot this time which would
     // indicate that the snapshot couldn't be loaded properly.
-    expect(stderr).not.toMatch('1 snapshot written');
-    expect(extractSummary(stderr).summary).toMatchSnapshot();
+    expect(stdout).not.toMatch('1 snapshot written');
+    expect(extractSummary(stdout).summary).toMatchSnapshot();
     expect(result.exitCode).toBe(0);
   });
 

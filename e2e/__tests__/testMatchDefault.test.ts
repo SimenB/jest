@@ -11,6 +11,6 @@ import runJest from '../runJest';
 it('testMatch should able to match file with `?([mc])[jt]s?(x)` by default', () => {
   const result = runJest('test-match-default');
   expect(result.exitCode).toBe(0);
-  const {summary} = extractSummary(result.stderr);
+  const {summary} = extractSummary(result.stdout);
   expect(summary).toMatchSnapshot();
 });

@@ -11,7 +11,7 @@ import runJest from '../runJest';
 skipSuiteOnJasmine();
 
 it('calls asynchronous handleTestEvent in testEnvironment', () => {
-  const result = runJest('test-environment-circus-async');
+  const result = runJest('test-environment-circus-async', ['--useStderr']);
   expect(result.failed).toBe(true);
 
   const lines = result.stdout.split('\n');

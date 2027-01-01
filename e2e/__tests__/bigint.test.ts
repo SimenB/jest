@@ -10,24 +10,24 @@ import type {FormattedTestResults} from '@jest/test-result';
 import runJest from '../runJest';
 
 it('reports bigint assertions without a serialization error', () => {
-  const {exitCode, stderr} = runJest('bigint');
+  const {exitCode, stdout} = runJest('bigint');
 
-  expect(stderr).not.toContain('Do not know how to serialize a BigInt');
-  expect(stderr).toContain('Expected: 10n');
-  expect(stderr).toContain('Received: 4n');
-  expect(stderr).toMatch(/1 failed, 2 passed/);
+  expect(stdout).not.toContain('Do not know how to serialize a BigInt');
+  expect(stdout).toContain('Expected: 10n');
+  expect(stdout).toContain('Received: 4n');
+  expect(stdout).toMatch(/1 failed, 2 passed/);
   expect(exitCode).toBe(1);
 });
 
 it('interpolates bigints into an each title', () => {
-  const {exitCode, stderr} = runJest('bigint', [
+  const {exitCode, stdout} = runJest('bigint', [
     '--verbose',
     '--runTestsByPath',
     '__tests__/each.test.js',
   ]);
 
-  expect(stderr).not.toContain('Do not know how to serialize a BigInt');
-  expect(stderr).toContain('adds "1n" and "2n" to "3n"');
+  expect(stdout).not.toContain('Do not know how to serialize a BigInt');
+  expect(stdout).toContain('adds "1n" and "2n" to "3n"');
   expect(exitCode).toBe(0);
 });
 

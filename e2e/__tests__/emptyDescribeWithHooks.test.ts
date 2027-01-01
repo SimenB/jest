@@ -17,20 +17,20 @@ skipSuiteOnJasmine();
 test('hook in empty describe', () => {
   const result = runJest(dir, ['hookInEmptyDescribe.test.js']);
   expect(result.exitCode).toBe(1);
-  expect(extractSummary(result.stderr)).toMatchSnapshot();
+  expect(extractSummary(result.stdout)).toMatchSnapshot();
 });
 
 test.each([
   {file: 'hookWithoutTests.test.js', pending: 0},
   {file: 'hookInEmptyDescribe.test.js', pending: 1},
 ])('reports the hook error when no tests run in $file', ({file, pending}) => {
-  const {exitCode, json, stderr} = runWithJson(dir, [
+  const {exitCode, json, stdout} = runWithJson(dir, [
     file,
     '--testNamePattern=nomatch',
   ]);
 
   expect(exitCode).toBe(1);
-  expect(stderr).toContain('beforeEach() may not be used');
+  expect(stdout).toContain('beforeEach() may not be used');
   expect(json.numFailedTestSuites).toBe(1);
   expect(json.numPendingTestSuites).toBe(0);
   expect(json.numPendingTests).toBe(pending);
@@ -39,17 +39,17 @@ test.each([
 test('hook in describe with skipped test', () => {
   const result = runJest(dir, ['hookInDescribeWithSkippedTest.test.js']);
   expect(result.exitCode).toBe(0);
-  expect(extractSummary(result.stderr)).toMatchSnapshot();
+  expect(extractSummary(result.stdout)).toMatchSnapshot();
 });
 
 test('hook in empty nested describe', () => {
   const result = runJest(dir, ['hookInEmptyNestedDescribe.test.js']);
   expect(result.exitCode).toBe(1);
-  expect(extractSummary(result.stderr)).toMatchSnapshot();
+  expect(extractSummary(result.stdout)).toMatchSnapshot();
 });
 
 test('multiple hooks in empty describe', () => {
   const result = runJest(dir, ['multipleHooksInEmptyDescribe.test.js']);
   expect(result.exitCode).toBe(1);
-  expect(extractSummary(result.stderr)).toMatchSnapshot();
+  expect(extractSummary(result.stdout)).toMatchSnapshot();
 });

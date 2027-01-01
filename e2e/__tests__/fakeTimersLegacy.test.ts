@@ -33,7 +33,7 @@ describe('requestAnimationFrame', () => {
   test('fakes requestAnimationFrame', () => {
     const result = runJest('fake-timers-legacy/request-animation-frame');
 
-    expect(result.stderr).toMatch('requestAnimationFrame test');
+    expect(result.stdout).toMatch('requestAnimationFrame test');
     expect(result.exitCode).toBe(0);
   });
 });
@@ -42,7 +42,7 @@ describe('setImmediate', () => {
   test('fakes setImmediate w/o `waitForUnhandledRejections`', () => {
     const result = runJest('fake-timers-legacy/set-immediate');
 
-    expect(result.stderr).toMatch('setImmediate test');
+    expect(result.stdout).toMatch('setImmediate test');
     expect(result.exitCode).toBe(0);
   });
 
@@ -54,7 +54,7 @@ describe('setImmediate', () => {
       '--waitForUnhandledRejections',
     ]);
 
-    expect(result.stderr).toMatch('setImmediate test');
+    expect(result.stdout).toMatch('setImmediate test');
     expect(result.exitCode).toBe(expectedExitCode);
   });
 });

@@ -11,7 +11,7 @@ import runJest from '../runJest';
 skipSuiteOnJasmine();
 
 it('calls testEnvironment handleTestEvent', () => {
-  const result = runJest('test-environment-circus');
+  const result = runJest('test-environment-circus', ['--useStderr']);
   expect(result.failed).toBe(false);
   expect(result.stdout.split('\n')).toMatchInlineSnapshot(`
     Array [

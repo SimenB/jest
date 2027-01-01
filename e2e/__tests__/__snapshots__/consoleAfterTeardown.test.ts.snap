@@ -1,9 +1,7 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`console printing 1`] = `
-"PASS __tests__/console.test.js
-
-
+"
   ●  Cannot log after tests are done. Did you forget to wait for something async in your test?
     Attempted to log "hello!".
 
@@ -13,5 +11,6 @@ exports[`console printing 1`] = `
          |             ^
       13 |   });
       14 | });
-      15 |"
+      15 |
+"
 `;

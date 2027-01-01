@@ -34,9 +34,9 @@ beforeEach(() => {
 afterAll(() => cleanup(DIR));
 
 test.each(['--ci', '--ci=false'])('fails and keeps the file with %s', ci => {
-  const {exitCode, stderr} = runJest(DIR, [ci]);
+  const {exitCode, stdout} = runJest(DIR, [ci]);
 
-  expect(stderr).toContain('Cannot read the snapshot file');
+  expect(stdout).toContain('Cannot read the snapshot file');
   expect(exitCode).toBe(1);
   expect(fs.readFileSync(SNAPSHOT, 'utf8')).toBe(BROKEN);
 });

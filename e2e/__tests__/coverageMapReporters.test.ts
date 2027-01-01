@@ -19,6 +19,7 @@ describe.each(['babel', 'v8'])(
           ['<rootDir>/reporter.js', {name: 'second'}],
         ];
         const {exitCode, stdout} = runJest('coverage-map-reporters', [
+          '--useStderr',
           '--config',
           JSON.stringify({
             collectCoverage: true,
@@ -62,6 +63,7 @@ describe.each(['babel', 'v8'])(
 
     test('does not collect coverage when disabled', () => {
       const {exitCode, stdout} = runJest('coverage-map-reporters', [
+        '--useStderr',
         '--config',
         JSON.stringify({
           coverageProvider,

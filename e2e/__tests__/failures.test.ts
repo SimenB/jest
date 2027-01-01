@@ -27,8 +27,8 @@ function normalizeCircusErrorCauses(text: string) {
   );
 }
 
-function cleanStderr(stderr: string) {
-  const {rest} = extractSummary(stderr);
+function cleanOutput(stdout: string) {
+  const {rest} = extractSummary(stdout);
   return normalizeCircusErrorCauses(
     rest
       .replaceAll(/.*(jest-jasmine2|jest-circus).*\n/g, '')
@@ -41,23 +41,23 @@ beforeAll(() => {
 });
 
 test('not throwing Error objects', () => {
-  let stderr = runJest(dir, ['throwNumber.test.js']).stderr;
-  expect(cleanStderr(stderr)).toMatchSnapshot();
-  stderr = runJest(dir, ['throwString.test.js']).stderr;
-  expect(cleanStderr(stderr)).toMatchSnapshot();
-  stderr = runJest(dir, ['throwObject.test.js']).stderr;
-  expect(cleanStderr(stderr)).toMatchSnapshot();
-  stderr = runJest(dir, ['assertionCount.test.js']).stderr;
-  expect(cleanStderr(stderr)).toMatchSnapshot();
-  stderr = runJest(dir, ['duringTests.test.js']).stderr;
-  expect(cleanStderr(stderr)).toMatchSnapshot();
-  stderr = runJest(dir, ['throwObjectWithStackProp.test.js']).stderr;
-  expect(cleanStderr(stderr)).toMatchSnapshot();
+  let stdout = runJest(dir, ['throwNumber.test.js']).stdout;
+  expect(cleanOutput(stdout)).toMatchSnapshot();
+  stdout = runJest(dir, ['throwString.test.js']).stdout;
+  expect(cleanOutput(stdout)).toMatchSnapshot();
+  stdout = runJest(dir, ['throwObject.test.js']).stdout;
+  expect(cleanOutput(stdout)).toMatchSnapshot();
+  stdout = runJest(dir, ['assertionCount.test.js']).stdout;
+  expect(cleanOutput(stdout)).toMatchSnapshot();
+  stdout = runJest(dir, ['duringTests.test.js']).stdout;
+  expect(cleanOutput(stdout)).toMatchSnapshot();
+  stdout = runJest(dir, ['throwObjectWithStackProp.test.js']).stdout;
+  expect(cleanOutput(stdout)).toMatchSnapshot();
 });
 
 test('works with node assert', () => {
-  const {stderr} = runJest(dir, ['assertionError.test.js']);
-  const summary = normalizeDots(cleanStderr(stderr));
+  const {stdout} = runJest(dir, ['assertionError.test.js']);
+  const summary = normalizeDots(cleanOutput(stdout));
 
   expect(summary).toMatchSnapshot();
 });
@@ -65,14 +65,14 @@ test('works with node assert', () => {
 test('node assert diffs honor --expand', () => {
   // The unchanged keys are printed in full ahead of the diff either way, so
   // only the `Difference:` section tells the two modes apart.
-  const diffSection = (stderr: string) =>
-    cleanStderr(stderr).split('Difference:').at(-1)!;
+  const diffSection = (stdout: string) =>
+    cleanOutput(stdout).split('Difference:').at(-1)!;
 
   const collapsed = diffSection(
-    runJest(dir, ['assertionErrorExpand.test.js']).stderr,
+    runJest(dir, ['assertionErrorExpand.test.js']).stdout,
   );
   const expanded = diffSection(
-    runJest(dir, ['assertionErrorExpand.test.js', '--expand']).stderr,
+    runJest(dir, ['assertionErrorExpand.test.js', '--expand']).stdout,
   );
 
   expect(collapsed).toContain('@@');
@@ -83,15 +83,15 @@ test('node assert diffs honor --expand', () => {
 });
 
 test('works with assertions in separate files', () => {
-  const {stderr} = runJest(dir, ['testMacro.test.js']);
+  const {stdout} = runJest(dir, ['testMacro.test.js']);
 
-  expect(normalizeDots(cleanStderr(stderr))).toMatchSnapshot();
+  expect(normalizeDots(cleanOutput(stdout))).toMatchSnapshot();
 });
 
 test('works with async failures', () => {
-  const {stderr} = runJest(dir, ['asyncFailures.test.js']);
+  const {stdout} = runJest(dir, ['asyncFailures.test.js']);
 
-  const rest = cleanStderr(stderr)
+  const rest = cleanOutput(stdout)
     .split('\n')
     .filter(line => !line.includes('packages/expect/build/index.js'))
     .join('\n');
@@ -109,38 +109,38 @@ test('works with async failures', () => {
 });
 
 test('works with snapshot failures', () => {
-  const {stderr} = runJest(dir, ['snapshot.test.js']);
+  const {stdout} = runJest(dir, ['snapshot.test.js']);
 
-  const result = normalizeDots(cleanStderr(stderr));
+  const result = normalizeDots(cleanOutput(stdout));
 
   expect(result.slice(0, result.indexOf('Snapshot Summary'))).toMatchSnapshot();
 });
 
 test('works with snapshot failures with hint', () => {
-  const {stderr} = runJest(dir, ['snapshotWithHint.test.js']);
+  const {stdout} = runJest(dir, ['snapshotWithHint.test.js']);
 
-  const result = normalizeDots(cleanStderr(stderr));
+  const result = normalizeDots(cleanOutput(stdout));
 
   expect(result.slice(0, result.indexOf('Snapshot Summary'))).toMatchSnapshot();
 });
 
 test('works with AggregateError', () => {
-  const {stderr} = runJest(dir, ['aggregateError.test.js']);
-  const summary = normalizeDots(cleanStderr(stderr));
+  const {stdout} = runJest(dir, ['aggregateError.test.js']);
+  const summary = normalizeDots(cleanOutput(stdout));
 
   expect(summary).toMatchSnapshot();
 });
 
 test('works with error with cause', () => {
-  const {stderr} = runJest(dir, ['errorWithCause.test.js']);
-  const summary = normalizeDots(cleanStderr(stderr));
+  const {stdout} = runJest(dir, ['errorWithCause.test.js']);
+  const summary = normalizeDots(cleanOutput(stdout));
 
   expect(summary).toMatchSnapshot();
 });
 
 test('works with error with cause thrown outside tests', () => {
-  const {stderr} = runJest(dir, ['errorWithCauseInDescribe.test.js']);
-  const summary = normalizeDots(cleanStderr(stderr));
+  const {stdout} = runJest(dir, ['errorWithCauseInDescribe.test.js']);
+  const summary = normalizeDots(cleanOutput(stdout));
 
   const sanitizedSummary = summary
     .replaceAll(' Suite.f ', ' f ') // added by jasmine runner

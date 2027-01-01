@@ -29,10 +29,10 @@ test('triggers unexpected token error message for non-JS assets', () => {
 
   const {stdout, stderr} = runJest(DIR, ['']);
 
-  expect(stdout).toBe('');
-  expect(stderr).toMatch(/Jest encountered an unexpected token/);
-  expect(stderr).toMatch(/.style \{\}/);
-  expect(stderr).toMatch(/Unexpected token ./);
+  expect(stderr).toBe('');
+  expect(stdout).toMatch(/Jest encountered an unexpected token/);
+  expect(stdout).toMatch(/.style \{\}/);
+  expect(stdout).toMatch(/Unexpected token ./);
 });
 
 test('triggers ERR_REQUIRE_ESM for untranspiled node_modules with ESM syntax', () => {
@@ -49,8 +49,8 @@ test('triggers ERR_REQUIRE_ESM for untranspiled node_modules with ESM syntax', (
 
   const {stdout, stderr} = runJest(DIR, ['']);
 
-  expect(stdout).toBe('');
-  expect(stderr).toMatch(
+  expect(stderr).toBe('');
+  expect(stdout).toMatch(
     /Must use import to load ES Module.*untranspiled-module/,
   );
 });
@@ -82,9 +82,9 @@ test.each([
     'package.json': JSON.stringify({jest: {testEnvironment: 'node'}}),
   });
 
-  const {stderr} = runJest(DIR, ['']);
+  const {stdout} = runJest(DIR, ['']);
 
-  expect(stderr).toMatch(
+  expect(stdout).toMatch(
     /Must use import to load ES Module.*untranspiled-module/,
   );
 });
@@ -101,9 +101,9 @@ test('triggers ERR_REQUIRE_ESM for a manual mock with ESM syntax', () => {
     }),
   });
 
-  const {stderr} = runJest(DIR, ['']);
+  const {stdout} = runJest(DIR, ['']);
 
-  expect(stderr).toMatch(
+  expect(stdout).toMatch(
     /Must use import to load ES Module.*__mocks__.mocked-module/,
   );
 });
@@ -118,10 +118,10 @@ test('reports the syntax error of a CommonJS variable that is declared twice', (
     'package.json': JSON.stringify({jest: {testEnvironment: 'node'}}),
   });
 
-  const {stderr} = runJest(DIR, ['']);
+  const {stdout} = runJest(DIR, ['']);
 
-  expect(stderr).toMatch(/Identifier 'require' has already been declared/);
-  expect(stderr).not.toMatch(/Must use import to load ES Module/);
+  expect(stdout).toMatch(/Identifier 'require' has already been declared/);
+  expect(stdout).not.toMatch(/Must use import to load ES Module/);
 });
 
 test('reports the syntax error of an await in a function that is not async', () => {
@@ -134,10 +134,10 @@ test('reports the syntax error of an await in a function that is not async', () 
     'package.json': JSON.stringify({jest: {testEnvironment: 'node'}}),
   });
 
-  const {stderr} = runJest(DIR, ['']);
+  const {stdout} = runJest(DIR, ['']);
 
-  expect(stderr).toMatch(/await is only valid in async functions/);
-  expect(stderr).not.toMatch(/Must use import to load ES Module/);
+  expect(stdout).toMatch(/await is only valid in async functions/);
+  expect(stdout).not.toMatch(/Must use import to load ES Module/);
 });
 
 test('reports the syntax error of a required CommonJS-marked file with ESM syntax', () => {
@@ -152,10 +152,10 @@ test('reports the syntax error of a required CommonJS-marked file with ESM synta
     'package.json': JSON.stringify({jest: {testEnvironment: 'node'}}),
   });
 
-  const {stderr} = runJest(DIR, ['']);
+  const {stdout} = runJest(DIR, ['']);
 
-  expect(stderr).toMatch(/Unexpected token 'export'/);
-  expect(stderr).not.toMatch(/Must use import to load ES Module/);
+  expect(stdout).toMatch(/Unexpected token 'export'/);
+  expect(stdout).not.toMatch(/Must use import to load ES Module/);
 });
 
 test('does not trigger unexpected token error message for regular syntax errors', () => {
@@ -175,6 +175,6 @@ test('does not trigger unexpected token error message for regular syntax errors'
 
   const {stdout, stderr} = runJest(DIR, ['']);
 
-  expect(stdout).toBe('');
-  expect(stderr).not.toMatch(/Jest encountered an unexpected token/);
+  expect(stderr).toBe('');
+  expect(stdout).not.toMatch(/Jest encountered an unexpected token/);
 });

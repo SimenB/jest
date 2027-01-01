@@ -8,7 +8,7 @@
 import {tmpdir} from 'os';
 import * as path from 'path';
 import * as fs from 'graceful-fs';
-import {cleanup} from '../Utils';
+import {cleanup, extractCoverage} from '../Utils';
 import runJest from '../runJest';
 
 const DIR = path.resolve(__dirname, '../coverage-provider-v8');
@@ -23,7 +23,7 @@ test('prints coverage with missing sourcemaps', () => {
   );
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('prints coverage with empty sourcemaps', () => {
@@ -36,7 +36,7 @@ test('prints coverage with empty sourcemaps', () => {
   );
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('reports coverage with `resetModules`', () => {
@@ -49,7 +49,7 @@ test('reports coverage with `resetModules`', () => {
   );
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('prints correct coverage report, if a CJS module is put under test without transformation', () => {
@@ -62,7 +62,7 @@ test('prints correct coverage report, if a CJS module is put under test without 
   );
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('prints correct coverage report, if a TS module is transpiled by Babel to CJS and put under test', () => {
@@ -75,7 +75,7 @@ test('prints correct coverage report, if a TS module is transpiled by Babel to C
   );
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('prints correct coverage report, if an ESM module is put under test without transformation', () => {
@@ -91,11 +91,11 @@ test('prints correct coverage report, if an ESM module is put under test without
   );
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('meets a coverage threshold for a file that only holds types', () => {
-  const {stderr, exitCode} = runJest(
+  const {stdout, exitCode} = runJest(
     path.join(DIR, 'cjs-with-babel-transformer'),
     [
       '--coverage',
@@ -108,7 +108,7 @@ test('meets a coverage threshold for a file that only holds types', () => {
     {stripAnsi: true},
   );
 
-  expect(stderr).not.toContain('Jest: Coverage');
+  expect(stdout).not.toContain('Jest: Coverage');
   expect(exitCode).toBe(0);
 });
 
@@ -125,7 +125,7 @@ test('prints correct coverage report, if a TS module is transpiled by custom tra
   );
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('leaves out code that the test environment runs outside the sandbox', () => {
@@ -136,7 +136,7 @@ test('leaves out code that the test environment runs outside the sandbox', () =>
   );
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('vm script coverage generator', () => {
@@ -148,7 +148,7 @@ test('vm script coverage generator', () => {
   );
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('reports code that only runs from `setupFiles`', () => {
@@ -159,7 +159,7 @@ test('reports code that only runs from `setupFiles`', () => {
   );
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('reports a file whose source map is missing', () => {
@@ -170,7 +170,7 @@ test('reports a file whose source map is missing', () => {
   );
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('reports no statements for a loaded file that only holds types', () => {
@@ -181,7 +181,7 @@ test('reports no statements for a loaded file that only holds types', () => {
   );
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('reports the right lines for an untransformed file with a shebang', () => {
@@ -192,7 +192,7 @@ test('reports the right lines for an untransformed file with a shebang', () => {
   );
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('reports the right lines when projects transform a file differently', () => {
@@ -203,7 +203,7 @@ test('reports the right lines when projects transform a file differently', () =>
   );
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('reports the other files when a script has no file on disk', () => {
@@ -215,7 +215,7 @@ test('reports the other files when a script has no file on disk', () => {
 
   expect(exitCode).toBe(0);
   expect(stderr).toMatch(/Failed to collect coverage from .*generated\.js/);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test.each([

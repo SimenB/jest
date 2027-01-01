@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 import {skipSuiteOnJasmine} from '@jest/test-utils';
+import {extractSummary} from '../Utils';
 import runJest, {json as runWithJson} from '../runJest';
 
 skipSuiteOnJasmine();
@@ -26,7 +27,7 @@ describe('all passing', () => {
 
   it('runs the tests in the correct order', () => {
     const {stdout} = runJest('circus-concurrent', ['concurrent.test.js']);
-    expect(stdout).toMatchSnapshot();
+    expect(extractSummary(stdout).rest).toMatchSnapshot();
   });
 });
 
@@ -45,7 +46,7 @@ describe('with skip', () => {
 
   it('runs the tests in the correct order', () => {
     const {stdout} = runJest('circus-concurrent', ['concurrent-skip.test.js']);
-    expect(stdout).toMatchSnapshot();
+    expect(extractSummary(stdout).rest).toMatchSnapshot();
   });
 });
 
@@ -142,7 +143,7 @@ describe('with only', () => {
 
   it('runs the tests in the correct order', () => {
     const {stdout} = runJest('circus-concurrent', ['concurrent-only.test.js']);
-    expect(stdout).toMatchSnapshot();
+    expect(extractSummary(stdout).rest).toMatchSnapshot();
   });
 });
 
@@ -172,13 +173,13 @@ describe('test scope tracking with test.concurrent', () => {
   });
 
   it('still rejects require() after all concurrent tests finish, even after a failing beforeEach', () => {
-    const {exitCode, stderr} = runJest('circus-concurrent', [
+    const {exitCode, stdout} = runJest('circus-concurrent', [
       'concurrent-late-require-after-hook-failure.test.js',
       '--waitForUnhandledRejections',
     ]);
 
     expect(exitCode).toBe(1);
-    expect(stderr).toContain(
+    expect(stdout).toContain(
       'ReferenceError: You are trying to `require` a file outside of the scope of the test code.',
     );
   });

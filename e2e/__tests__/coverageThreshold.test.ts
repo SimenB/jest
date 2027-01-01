@@ -6,7 +6,7 @@
  */
 
 import * as path from 'path';
-import {cleanup, extractSummary, writeFiles} from '../Utils';
+import {cleanup, extractCoverage, extractSummary, writeFiles} from '../Utils';
 import runJest from '../runJest';
 
 const DIR = path.resolve(__dirname, '../coverage-threshold');
@@ -45,12 +45,12 @@ test('exits with 1 if coverage threshold is not met', () => {
     ['--coverage', '--ci=false'],
     {stripAnsi: true},
   );
-  const {rest, summary} = extractSummary(stderr);
+  const {rest, summary} = extractSummary(stdout);
 
   expect(exitCode).toBe(1);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
-  expect(stdout).toMatchSnapshot('stdout');
+  expect(stderr).toBe('');
 });
 
 test('exits with 1 if path threshold group is not found in coverage data', () => {
@@ -84,12 +84,12 @@ test('exits with 1 if path threshold group is not found in coverage data', () =>
     ['--coverage', '--ci=false'],
     {stripAnsi: true},
   );
-  const {rest, summary} = extractSummary(stderr);
+  const {rest, summary} = extractSummary(stdout);
 
   expect(exitCode).toBe(1);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
-  expect(stdout).toMatchSnapshot('stdout');
+  expect(stderr).toBe('');
 });
 
 test('exits with 0 if global threshold group is not found in coverage data', () => {
@@ -126,7 +126,7 @@ test('exits with 0 if global threshold group is not found in coverage data', () 
   });
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot('stdout');
+  expect(extractCoverage(stdout)).toMatchSnapshot('stdout');
 });
 
 test('exits with 1 if coverage threshold of the rest of non matched paths is not met', () => {
@@ -233,14 +233,15 @@ test('exits with 1 if coverage threshold of the rest of non matched paths is not
     ['--coverage', '--ci=false'],
     {stripAnsi: true},
   );
-  const {rest, summary} = extractSummary(stderr);
+  const {rest, summary} = extractSummary(stdout);
 
   expect(exitCode).toBe(1);
   expect(rest).toContain(
     'Jest: Coverage for branches (50%) does not meet "global" threshold (90%)',
   );
   expect(summary).toMatchSnapshot();
-  expect(stdout).toMatchSnapshot('stdout');
+  expect(extractCoverage(stdout)).toMatchSnapshot('stdout');
+  expect(stderr).toBe('');
 });
 
 test('exits with 1 if coverage threshold of matched paths is not met independently from global threshold', () => {
@@ -286,14 +287,15 @@ test('exits with 1 if coverage threshold of matched paths is not met independent
     ['--coverage', '--ci=false'],
     {stripAnsi: true},
   );
-  const {rest, summary} = extractSummary(stderr);
+  const {rest, summary} = extractSummary(stdout);
 
   expect(exitCode).toBe(1);
   expect(rest).toContain(
     'Jest: Coverage for lines (75%) does not meet "product.js" threshold (80%)',
   );
   expect(summary).toMatchSnapshot();
-  expect(stdout).toMatchSnapshot('stdout');
+  expect(extractCoverage(stdout)).toMatchSnapshot('stdout');
+  expect(stderr).toBe('');
 });
 
 test('matches relative threshold globs in a working directory containing brackets', () => {
@@ -309,10 +311,10 @@ test('matches relative threshold globs in a working directory containing bracket
     'src/banana.js': 'module.exports = () => 3;',
   });
 
-  const {exitCode, stderr} = runJest(dir, ['--coverage'], {stripAnsi: true});
+  const {exitCode, stdout} = runJest(dir, ['--coverage'], {stripAnsi: true});
 
   expect(exitCode).toBe(1);
-  expect(stderr).toContain(
+  expect(stdout).toContain(
     `Coverage for functions (0%) does not meet "${path.join(dir, 'src/banana.js')}" threshold (100%)`,
   );
 });
@@ -357,7 +359,7 @@ test('file is matched by all path and glob threshold groups', () => {
   const {rest, summary} = extractSummary(
     /* This test also runs on windows and when the glob fails it outputs
     the system specific absolute path to the test file. */
-    stderr.replace(
+    stdout.replace(
       path.resolve(DIR, './banana.js'),
       '<<FULL_PATH_TO_BANANA_JS>>',
     ),
@@ -366,5 +368,5 @@ test('file is matched by all path and glob threshold groups', () => {
   expect(exitCode).toBe(1);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
-  expect(stdout).toMatchSnapshot('stdout');
+  expect(stderr).toBe('');
 });

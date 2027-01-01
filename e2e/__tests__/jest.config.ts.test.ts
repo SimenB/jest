@@ -24,10 +24,10 @@ test('works with jest.config.ts', () => {
     'package.json': '{}',
   });
 
-  const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false'], {
+  const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false'], {
     nodeOptions: '--no-warnings',
   });
-  const {rest, summary} = extractSummary(stderr);
+  const {rest, summary} = extractSummary(stdout);
   expect(exitCode).toBe(0);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
@@ -60,10 +60,10 @@ test('works with tsconfig.json', () => {
     'tsconfig.json': '{ "compilerOptions": { "module": "esnext" } }',
   });
 
-  const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false'], {
+  const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false'], {
     nodeOptions: '--no-warnings',
   });
-  const {rest, summary} = extractSummary(stderr);
+  const {rest, summary} = extractSummary(stdout);
   expect(exitCode).toBe(0);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
@@ -88,17 +88,16 @@ test('traverses directory tree up until it finds jest.config', () => {
     {nodeOptions: '--no-warnings', skipPkgJsonCheck: true},
   );
 
+  const {rest, summary} = extractSummary(stdout);
+  expect(stderr).toBe('');
+  expect(exitCode).toBe(0);
   // Snapshot the console.logged `process.cwd()` and make sure it stays the same
   expect(
-    stdout
+    rest
       .replaceAll(/^\W+(.*)e2e/gm, '<<REPLACED>>')
       // slightly different log in node versions >= 23
       .replace('at Object.log', 'at Object.<anonymous>'),
   ).toMatchSnapshot();
-
-  const {rest, summary} = extractSummary(stderr);
-  expect(exitCode).toBe(0);
-  expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
 });
 

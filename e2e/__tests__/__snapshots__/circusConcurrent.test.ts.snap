@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`all passing runs the tests in the correct order 1`] = `
-"  console.log
+"console.log
     beforeAll
 
       at log (__tests__/concurrent.test.js:15:11)
@@ -450,11 +450,27 @@ exports[`all passing runs the tests in the correct order 1`] = `
     afterAll
 
       at log (__tests__/concurrent.test.js:15:11)
-"
+
+PASS __tests__/concurrent.test.js
+  ✓ one
+  ✓ two
+  ✓ eleven
+  ✓ twelve
+  level 1
+    ✓ three
+    ✓ four
+    ✓ nine
+    ✓ ten
+    level 2, group 1
+      ✓ five
+      ✓ six
+    level 2, group 2
+      ✓ seven
+      ✓ eight"
 `;
 
 exports[`with only runs the tests in the correct order 1`] = `
-"  console.log
+"console.log
     beforeAll
 
       at log (__tests__/concurrent-only.test.js:15:11)
@@ -553,11 +569,24 @@ exports[`with only runs the tests in the correct order 1`] = `
     afterAll
 
       at log (__tests__/concurrent-only.test.js:15:11)
-"
+
+PASS __tests__/concurrent-only.test.js
+  ✓ nine
+  ○ skipped one
+  ○ skipped two
+  ○ skipped ten
+  level 1
+    ✓ four
+    ○ skipped three
+    ○ skipped seven
+    ○ skipped eight
+    level 2
+      ✓ six
+      ○ skipped five"
 `;
 
 exports[`with skip runs the tests in the correct order 1`] = `
-"  console.log
+"console.log
     beforeAll
 
       at log (__tests__/concurrent-skip.test.js:15:11)
@@ -716,5 +745,18 @@ exports[`with skip runs the tests in the correct order 1`] = `
     afterAll
 
       at log (__tests__/concurrent-skip.test.js:15:11)
-"
+
+PASS __tests__/concurrent-skip.test.js
+  ✓ one
+  ✓ two
+  ✓ ten
+  ○ skipped nine (skipped)
+  level 1
+    ✓ four
+    ✓ seven
+    ✓ eight
+    ○ skipped skipped three
+    level 2
+      ○ skipped five (skipped)
+      ○ skipped six (skipped)"
 `;

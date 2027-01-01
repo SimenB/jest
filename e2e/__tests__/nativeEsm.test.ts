@@ -51,10 +51,10 @@ test('runs test with native ESM', () => {
     nodeOptions: '--experimental-vm-modules --no-warnings',
   });
 
-  const {summary} = extractSummary(stderr);
+  const {summary} = extractSummary(stdout);
 
   expect(summary).toMatchSnapshot();
-  expect(stdout).toBe('');
+  expect(stderr).toBe('');
   expect(exitCode).toBe(0);
 });
 
@@ -67,10 +67,10 @@ test('runs test with native mock ESM', () => {
     },
   );
 
-  const {summary} = extractSummary(stderr);
+  const {summary} = extractSummary(stdout);
 
   expect(summary).toMatchSnapshot();
-  expect(stdout).toBe('');
+  expect(stderr).toBe('');
   expect(exitCode).toBe(0);
 });
 
@@ -79,10 +79,10 @@ test('supports top-level await', () => {
     nodeOptions: '--experimental-vm-modules --no-warnings',
   });
 
-  const {summary} = extractSummary(stderr);
+  const {summary} = extractSummary(stdout);
 
   expect(summary).toMatchSnapshot();
-  expect(stdout).toBe('');
+  expect(stderr).toBe('');
   expect(exitCode).toBe(0);
 });
 
@@ -93,10 +93,10 @@ test('support re-exports from CJS of dual packages', () => {
     {nodeOptions: '--experimental-vm-modules --no-warnings'},
   );
 
-  const {summary} = extractSummary(stderr);
+  const {summary} = extractSummary(stdout);
 
   expect(summary).toMatchSnapshot();
-  expect(stdout).toBe('');
+  expect(stderr).toBe('');
   expect(exitCode).toBe(0);
 });
 
@@ -107,10 +107,10 @@ test('support re-exports from CJS of core module', () => {
     {nodeOptions: '--experimental-vm-modules --no-warnings'},
   );
 
-  const {summary} = extractSummary(stderr);
+  const {summary} = extractSummary(stdout);
 
   expect(summary).toMatchSnapshot();
-  expect(stdout).toBe('');
+  expect(stderr).toBe('');
   expect(exitCode).toBe(0);
 });
 
@@ -125,10 +125,10 @@ test('supports importing a builtin that only exists prefixed', () => {
     {nodeOptions: '--experimental-vm-modules --no-warnings'},
   );
 
-  const {summary} = extractSummary(stderr);
+  const {summary} = extractSummary(stdout);
 
   expect(summary).toMatchSnapshot();
-  expect(stdout).toBe('');
+  expect(stderr).toBe('');
   expect(exitCode).toBe(0);
 });
 
@@ -137,10 +137,10 @@ test('runs WebAssembly (Wasm) test with native ESM', () => {
     nodeOptions: '--experimental-vm-modules --no-warnings',
   });
 
-  const {summary} = extractSummary(stderr);
+  const {summary} = extractSummary(stdout);
 
   expect(summary).toMatchSnapshot();
-  expect(stdout).toBe('');
+  expect(stderr).toBe('');
   expect(exitCode).toBe(0);
 });
 
@@ -151,8 +151,8 @@ test('throws on JSON import without attribute', () => {
     {nodeOptions: '--experimental-vm-modules --no-warnings'},
   );
 
-  expect(stderr).toContain('needs an import attribute of "type: json"');
-  expect(stdout).toBe('');
+  expect(stdout).toContain('needs an import attribute of "type: json"');
+  expect(stderr).toBe('');
   expect(exitCode).toBe(1);
 });
 
@@ -165,10 +165,10 @@ test('throws on JSON import without attribute', () => {
       {nodeOptions: '--experimental-vm-modules --no-warnings'},
     );
 
-    const {summary} = extractSummary(stderr);
+    const {summary} = extractSummary(stdout);
 
     expect(summary).toMatchSnapshot();
-    expect(stdout).toBe('');
+    expect(stderr).toBe('');
     expect(exitCode).toBe(0);
   },
 );
@@ -181,10 +181,10 @@ test('supports import attributes', () => {
     {nodeOptions: '--experimental-vm-modules --no-warnings'},
   );
 
-  const {summary} = extractSummary(stderr);
+  const {summary} = extractSummary(stdout);
 
   expect(summary).toMatchSnapshot();
-  expect(stdout).toBe('');
+  expect(stderr).toBe('');
   expect(exitCode).toBe(0);
 });
 
@@ -195,10 +195,10 @@ test('rejects mismatched import attributes', () => {
     {nodeOptions: '--experimental-vm-modules --no-warnings'},
   );
 
-  const {summary} = extractSummary(stderr);
+  const {summary} = extractSummary(stdout);
 
   expect(summary).toMatchSnapshot();
-  expect(stdout).toBe('');
+  expect(stderr).toBe('');
   expect(exitCode).toBe(0);
 });
 
@@ -209,9 +209,9 @@ test('syntax error for legacy import assertions', () => {
     {nodeOptions: '--experimental-vm-modules --no-warnings'},
   );
 
-  const {rest} = extractSummary(stderr);
+  const {rest} = extractSummary(stdout);
 
   expect(rest).toContain('SyntaxError: Unexpected identifier');
-  expect(stdout).toBe('');
+  expect(stderr).toBe('');
   expect(exitCode).toBe(1);
 });

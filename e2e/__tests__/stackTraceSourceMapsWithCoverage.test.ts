@@ -14,8 +14,8 @@ it('processes stack traces and code frames with source maps with coverage', () =
     '../stack-trace-source-maps-with-coverage',
   );
   runYarnInstall(dir);
-  const {stderr} = runJest(dir, ['--no-cache', '--coverage']);
+  const {stdout} = runJest(dir, ['--no-cache', '--coverage']);
 
   // Should report an error at source line 13 in lib.ts at line 10 of the test
-  expect(extractSummary(stderr).rest).toMatchSnapshot();
+  expect(extractSummary(stdout).rest).toMatchSnapshot();
 });

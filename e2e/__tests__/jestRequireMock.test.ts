@@ -29,12 +29,11 @@ test('understands dependencies using jest.requireMock', () => {
   });
 
   let stdout;
-  let stderr;
-  ({stdout, stderr} = runJest(DIR, ['--findRelatedTests', 'a.js']));
+  ({stdout} = runJest(DIR, ['--findRelatedTests', 'a.js']));
 
   expect(stdout).not.toMatch('No tests found');
-  expect(stderr).toMatch('PASS __tests__/a.test.js');
-  expect(stderr).not.toMatch('PASS __tests__/b.test.js');
+  expect(stdout).toMatch('PASS __tests__/a.test.js');
+  expect(stdout).not.toMatch('PASS __tests__/b.test.js');
 
   // change to jest.requireMock
   writeFiles(DIR, {
@@ -45,8 +44,8 @@ test('understands dependencies using jest.requireMock', () => {
     `,
   });
 
-  ({stderr, stdout} = runJest(DIR, ['--findRelatedTests', 'a.js']));
+  ({stdout} = runJest(DIR, ['--findRelatedTests', 'a.js']));
   expect(stdout).not.toMatch('No tests found');
-  expect(stderr).toMatch('PASS __tests__/a.test.js');
-  expect(stderr).not.toMatch('PASS __tests__/b.test.js');
+  expect(stdout).toMatch('PASS __tests__/a.test.js');
+  expect(stdout).not.toMatch('PASS __tests__/b.test.js');
 });

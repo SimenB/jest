@@ -41,8 +41,8 @@ test('supports passing `null` as `prettierPath`', () => {
         });
       `,
   });
-  const {stderr, exitCode} = runJest(DIR, ['--ci=false']);
-  expect(stderr).toContain('Snapshots:   1 written, 1 total');
+  const {stdout, exitCode} = runJest(DIR, ['--ci=false']);
+  expect(stdout).toContain('Snapshots:   1 written, 1 total');
   expect(exitCode).toBe(0);
 });
 
@@ -59,8 +59,8 @@ test('explains that Prettier 2 is too old', () => {
         });
       `,
   });
-  const {stderr, exitCode} = runJest(DIR, ['--ci=false']);
-  expect(stderr).toContain('needs Prettier 3 or later, but found 2.');
+  const {stdout, exitCode} = runJest(DIR, ['--ci=false']);
+  expect(stdout).toContain('needs Prettier 3 or later, but found 2.');
   expect(exitCode).toBe(1);
 });
 
@@ -77,7 +77,7 @@ test('supports passing `prettier` as `prettierPath`', () => {
         });
       `,
   });
-  const {stderr, exitCode} = runJest(DIR, ['--ci=false']);
-  expect(stderr).toContain('Snapshots:   1 written, 1 total');
+  const {stdout, exitCode} = runJest(DIR, ['--ci=false']);
+  expect(stdout).toContain('Snapshots:   1 written, 1 total');
   expect(exitCode).toBe(0);
 });

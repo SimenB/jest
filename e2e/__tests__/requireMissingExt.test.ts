@@ -20,8 +20,8 @@ beforeEach(() => {
 });
 
 test('shows a proper error from deep requires', () => {
-  const {stderr} = runJest(dir);
-  const {rest} = extractSummary(stderr);
+  const {stdout} = runJest(dir);
+  const {rest} = extractSummary(stdout);
 
   expect(replaceJestBuildLineNumbers(rest)).toMatchSnapshot();
 });

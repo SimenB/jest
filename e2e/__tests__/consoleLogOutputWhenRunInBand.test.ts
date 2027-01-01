@@ -28,10 +28,10 @@ test('prints console.logs when run with forceExit', () => {
     '--forceExit',
   ]);
 
-  const {rest, summary} = extractSummary(stderr);
+  const {rest, summary} = extractSummary(stdout);
 
   expect(exitCode).toBe(0);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
-  expect(stdout).toMatchSnapshot();
+  expect(stderr).toContain('Force exiting Jest');
 });

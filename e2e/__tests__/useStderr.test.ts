@@ -15,6 +15,37 @@ const DIR = path.resolve(tmpdir(), 'use-stderr-test');
 beforeEach(() => cleanup(DIR));
 afterEach(() => cleanup(DIR));
 
+test('prints the report with failures to stdout by default', () => {
+  writeFiles(DIR, {
+    '.watchmanconfig': '',
+    '__tests__/fail.test.js': "test('fails', () => { expect(1).toBe(2); });",
+    '__tests__/pass.test.js': "test('passes', () => {});",
+    'package.json': JSON.stringify({jest: {testEnvironment: 'node'}}),
+  });
+
+  const {exitCode, stderr, stdout} = runJest(DIR, ['--coverage']);
+
+  expect(stdout).toMatch(/PASS.*pass\.test\.js/);
+  expect(stdout).toContain('● fails');
+  expect(stdout).toContain('Tests:       1 failed, 1 passed, 2 total');
+  expect(stdout).toContain('% Stmts');
+  expect(stderr).toBe('');
+  expect(exitCode).toBe(1);
+});
+
+test('prints the coverage table to stderr with --useStderr', () => {
+  writeFiles(DIR, {
+    '.watchmanconfig': '',
+    '__tests__/pass.test.js': "test('passes', () => {});",
+    'package.json': JSON.stringify({jest: {testEnvironment: 'node'}}),
+  });
+
+  const {stderr, stdout} = runJest(DIR, ['--useStderr', '--coverage']);
+
+  expect(stderr).toContain('% Stmts');
+  expect(stdout).toBe('');
+});
+
 test('no tests found message is redirected to stderr', () => {
   writeFiles(DIR, {
     '.watchmanconfig': '',

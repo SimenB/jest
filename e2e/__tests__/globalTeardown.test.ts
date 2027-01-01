@@ -77,7 +77,7 @@ test('globalSetup function gets global config object and project config as param
     '--cache=true',
   ]);
 
-  expect(result.stdout).toBe("[ 'pass' ]\ntrue");
+  expect(result.stdout).toContain("[ 'pass' ]\ntrue");
 });
 
 test('should call globalTeardown function of multiple projects', () => {
@@ -116,7 +116,7 @@ test('globalTeardown works with default export', () => {
     '--cache=true',
   ]);
 
-  expect(result.stdout).toBe("[ 'pass' ]\ntrue");
+  expect(result.stdout).toContain("[ 'pass' ]\ntrue");
 });
 
 test('globalTeardown throws with named export', () => {
@@ -201,7 +201,7 @@ describe('after an error', () => {
 
       const {exitCode, stderr, stdout} = runJest(errorDir, args);
 
-      expect(stdout.split('\n').sort()).toEqual([
+      expect(stdout.match(/^teardown .*$/gm)?.sort()).toEqual([
         'teardown one',
         'teardown three',
         'teardown two',
@@ -235,7 +235,7 @@ describe('after an error', () => {
 
     const {exitCode, stderr, stdout} = runJest(errorDir, ['--bail', ...args]);
 
-    expect(stdout).toBe('teardown ran');
+    expect(stdout.match(/^teardown .*$/gm)).toEqual(['teardown ran']);
     expect(count(stderr, 'reason: teardown failed')).toBe(1);
     expect(stderr).toContain('teardown.js:3:');
     expect(exitCode).toBe(1);
@@ -264,7 +264,10 @@ describe('after an error', () => {
       ...useWorkers,
     ]);
 
-    expect(stdout).toBe('teardown started\nteardown finished');
+    expect(stdout.match(/^teardown .*$/gm)).toEqual([
+      'teardown started',
+      'teardown finished',
+    ]);
     expect(exitCode).toBe(3);
   });
 
@@ -318,7 +321,7 @@ describe('after an error', () => {
 
     const {exitCode, stderr, stdout} = runJest(errorDir);
 
-    expect(stdout).toBe('teardown two');
+    expect(stdout.match(/^teardown .*$/gm)).toEqual(['teardown two']);
     expect(stderr).toMatch(
       new RegExp(`globalTeardown - .*reason: .*${reason.source}`),
     );

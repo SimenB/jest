@@ -12,6 +12,7 @@ import {
   cleanup,
   copyDir,
   createEmptyPackage,
+  extractCoverage,
   extractSummary,
   linkJestPackage,
   replaceJestBuildLineNumbers,
@@ -41,7 +42,7 @@ describe('babel-jest', () => {
     expect(stdout).not.toMatch('notCovered.js');
     expect(stdout).not.toMatch('excludedFromCoverage.js');
     // coverage result should not change
-    expect(stdout).toMatchSnapshot();
+    expect(extractCoverage(stdout)).toMatchSnapshot();
   });
 });
 
@@ -50,10 +51,10 @@ describe('babel-jest ignored', () => {
 
   it('tells user to match ignored files', () => {
     // --no-cache because babel can cache stuff and result in false green
-    const {exitCode, stderr} = runJest(dir, ['--no-cache']);
+    const {exitCode, stdout} = runJest(dir, ['--no-cache']);
     expect(exitCode).toBe(1);
     expect(
-      replaceJestBuildLineNumbers(extractSummary(stderr).rest),
+      replaceJestBuildLineNumbers(extractSummary(stdout).rest),
     ).toMatchSnapshot();
   });
 });
@@ -88,9 +89,9 @@ describe('no babel-jest', () => {
   });
 
   test('fails with syntax error on flow types', () => {
-    const {stderr} = runJest(tempDir, ['--no-cache', '--no-watchman']);
-    expect(stderr).toMatch(/FAIL.*failsWithSyntaxError/);
-    expect(stderr).toMatch('Unexpected token');
+    const {stdout} = runJest(tempDir, ['--no-cache', '--no-watchman']);
+    expect(stdout).toMatch(/FAIL.*failsWithSyntaxError/);
+    expect(stdout).toMatch('Unexpected token');
   });
 
   test('instrumentation with no babel-jest', () => {
@@ -102,7 +103,7 @@ describe('no babel-jest', () => {
     expect(stdout).toMatch('covered.js');
     expect(stdout).not.toMatch('excludedFromCoverage.js');
     // coverage result should not change
-    expect(stdout).toMatchSnapshot();
+    expect(extractCoverage(stdout)).toMatchSnapshot();
   });
 });
 
@@ -129,7 +130,7 @@ describe('custom transformer', () => {
       stripAnsi: true,
     });
     // coverage should be empty because there's no real instrumentation
-    expect(stdout).toMatchSnapshot();
+    expect(extractCoverage(stdout)).toMatchSnapshot();
     expect(exitCode).toBe(0);
   });
 });
@@ -187,7 +188,7 @@ describe('transformer-config', () => {
     expect(stdout).not.toMatch('NotCovered.js');
     expect(stdout).not.toMatch('ExcludedFromCoverage.js');
     // coverage result should not change
-    expect(stdout).toMatchSnapshot();
+    expect(extractCoverage(stdout)).toMatchSnapshot();
   });
 });
 
@@ -197,7 +198,7 @@ describe('transformer caching', () => {
 
   it('does not rerun transform within worker', () => {
     // --no-cache because babel can cache stuff and result in false green
-    const {stdout} = runJest(dir, ['--no-cache', '-w=2']);
+    const {stdout} = runJest(dir, ['--no-cache', '-w=2', '--useStderr']);
 
     const loggedFiles = stdout.split('\n');
 
@@ -238,7 +239,7 @@ describe('transform-snapshotResolver', () => {
   it('should transform the snapshotResolver', () => {
     const result = runJest(dir, ['-w=1', '--no-cache', '--ci=false']);
 
-    expect(result.stderr).toMatch('1 snapshot written from 1 test suite');
+    expect(result.stdout).toMatch('1 snapshot written from 1 test suite');
 
     const contents = require(snapshotFile);
     expect(contents).toHaveProperty(

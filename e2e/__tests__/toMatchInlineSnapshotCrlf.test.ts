@@ -49,8 +49,8 @@ test('prettier with crlf newlines', () => {
   });
 `.replaceAll('\n', '\r\n'),
   });
-  const {stderr, exitCode} = runJest(DIR, ['--ci=false']);
-  expect(stderr).toContain('Snapshots:   2 written, 2 total');
+  const {stdout, exitCode} = runJest(DIR, ['--ci=false']);
+  expect(stdout).toContain('Snapshots:   2 written, 2 total');
   expect(exitCode).toBe(0);
 
   const fileAfter = readFile('test.ts');

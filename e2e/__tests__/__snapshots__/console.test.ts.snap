@@ -49,7 +49,7 @@ Ran all test suites."
 `;
 
 exports[`console printing with --verbose 1`] = `
-"  console.log
+"console.log
     This is a log message.
 
       at Object.log (__tests__/console.test.js:10:11)
@@ -83,15 +83,12 @@ exports[`console printing with --verbose 1`] = `
       18 |
 
       at Object.error (__tests__/console.test.js:16:11)
-"
-`;
 
-exports[`console printing with --verbose 2`] = `
-"PASS __tests__/console.test.js
+PASS __tests__/console.test.js
   ✓ works just fine"
 `;
 
-exports[`console printing with --verbose 3`] = `
+exports[`console printing with --verbose 2`] = `
 "Test Suites: 1 passed, 1 total
 Tests:       1 passed, 1 total
 Snapshots:   0 total
@@ -99,9 +96,7 @@ Time:        <<REPLACED>>
 Ran all test suites."
 `;
 
-exports[`does not error out when using winston 1`] = `""`;
-
-exports[`does not error out when using winston 2`] = `
+exports[`does not error out when using winston 1`] = `
 "PASS __tests__/console.test.js
   ● Console
 
@@ -126,7 +121,7 @@ exports[`does not error out when using winston 2`] = `
       at Console.log (node_modules/winston/lib/winston/transports/console.js:87:23)"
 `;
 
-exports[`does not error out when using winston 3`] = `
+exports[`does not error out when using winston 2`] = `
 "Test Suites: 1 passed, 1 total
 Tests:       1 passed, 1 total
 Snapshots:   0 total
@@ -134,11 +129,9 @@ Time:        <<REPLACED>>
 Ran all test suites."
 `;
 
-exports[`does not print to console with --silent 1`] = `""`;
+exports[`does not print to console with --silent 1`] = `"PASS __tests__/console.test.js"`;
 
-exports[`does not print to console with --silent 2`] = `"PASS __tests__/console.test.js"`;
-
-exports[`does not print to console with --silent 3`] = `
+exports[`does not print to console with --silent 2`] = `
 "Test Suites: 1 passed, 1 total
 Tests:       1 passed, 1 total
 Snapshots:   0 total
@@ -146,7 +139,7 @@ Time:        <<REPLACED>>"
 `;
 
 exports[`respects --noStackTrace 1`] = `
-"  console.log
+"console.log
     This is a log message.
 
       at Object.log (__tests__/console.test.js:10:11)
@@ -165,15 +158,12 @@ exports[`respects --noStackTrace 1`] = `
     This is an error message.
 
       at Object.error (__tests__/console.test.js:16:11)
-"
-`;
 
-exports[`respects --noStackTrace 2`] = `
-"PASS __tests__/console.test.js
+PASS __tests__/console.test.js
   ✓ works just fine"
 `;
 
-exports[`respects --noStackTrace 3`] = `
+exports[`respects --noStackTrace 2`] = `
 "Test Suites: 1 passed, 1 total
 Tests:       1 passed, 1 total
 Snapshots:   0 total
@@ -182,7 +172,7 @@ Ran all test suites."
 `;
 
 exports[`respects noStackTrace in config 1`] = `
-"  console.log
+"console.log
     This is a log message.
 
       at Object.log (__tests__/console.test.js:10:11)
@@ -201,15 +191,12 @@ exports[`respects noStackTrace in config 1`] = `
     This is an error message.
 
       at Object.error (__tests__/console.test.js:16:11)
-"
-`;
 
-exports[`respects noStackTrace in config 2`] = `
-"PASS __tests__/console.test.js
+PASS __tests__/console.test.js
   ✓ works just fine"
 `;
 
-exports[`respects noStackTrace in config 3`] = `
+exports[`respects noStackTrace in config 2`] = `
 "Test Suites: 1 passed, 1 total
 Tests:       1 passed, 1 total
 Snapshots:   0 total
@@ -217,14 +204,12 @@ Time:        <<REPLACED>>
 Ran all test suites."
 `;
 
-exports[`the jsdom console is the same as the test console 1`] = `""`;
-
-exports[`the jsdom console is the same as the test console 2`] = `
+exports[`the jsdom console is the same as the test console 1`] = `
 "PASS __tests__/console.test.js
   ✓ can mock console.error calls from jsdom"
 `;
 
-exports[`the jsdom console is the same as the test console 3`] = `
+exports[`the jsdom console is the same as the test console 2`] = `
 "Test Suites: 1 passed, 1 total
 Tests:       1 passed, 1 total
 Snapshots:   0 total

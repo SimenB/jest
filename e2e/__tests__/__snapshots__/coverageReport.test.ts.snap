@@ -87,8 +87,7 @@ All files                            |      60 |        0 |      50 |      60 |
 `;
 
 exports[`outputs coverage report when text and text-summary is requested 1`] = `
-"
-=============================== Coverage summary ===============================
+"=============================== Coverage summary ===============================
 Statements   : 60% ( 15/25 )
 Branches     : 0% ( 0/4 )
 Functions    : 50% ( 3/6 )
@@ -130,8 +129,7 @@ All files                            |      60 |        0 |      50 |      60 |
 `;
 
 exports[`outputs coverage report when text-summary is requested 1`] = `
-"
-=============================== Coverage summary ===============================
+"=============================== Coverage summary ===============================
 Statements   : 60% ( 15/25 )
 Branches     : 0% ( 0/4 )
 Functions    : 50% ( 3/6 )

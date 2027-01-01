@@ -23,7 +23,61 @@ exports[`works with each 1`] = `
 `;
 
 exports[`works with hooks 1`] = `
-"  ✓ test1
+"This is before all
+This is before each
+test7
+This is after each
+This is before each
+test9
+This is after each
+This is before each
+test8
+This is after each
+This is after all describe2
+This is before each
+test4
+This is after each
+This is before each
+test6
+This is after each
+This is before each
+test5
+This is after each
+This is before each
+test1
+This is after each
+This is before each
+test2
+This is after each
+This is before each
+test3
+This is after each
+This is before each
+This is before each describe3
+test11
+This is after each
+This is before each
+This is before each describe3
+test12
+This is after each
+This is before each
+This is before each describe3
+test10
+This is after each
+This is before each
+This is before each describe3
+test14
+This is after each
+This is before each
+This is before each describe3
+test15
+This is after each
+This is before each
+This is before each describe3
+test13
+This is after each
+This is after all
+  ✓ test1
   ✓ test2
   ✓ test3
   describe2

@@ -1,7 +1,22 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Concurrent Test Retries with flag retryImmediately retry immediately after failed test 1`] = `
-"LOGGING RETRY ERRORS  retryable test 1
+"console.log
+    FIRST TRUTHY TEST
+
+      at Object.log (__tests__/retryImmediatelyConcurrent.test.js:32:11)
+
+  console.log
+    SECOND TRUTHY TEST
+
+      at Object.log (__tests__/retryImmediatelyConcurrent.test.js:14:13)
+
+  console.log
+    THIRD TRUTHY TEST
+
+      at Object.log (__tests__/retryImmediatelyConcurrent.test.js:25:13)
+
+ LOGGING RETRY ERRORS  retryable test 1
  RETRY 1 
 
     expect(received).toBeFalsy()
@@ -272,7 +287,17 @@ Flaky tests that passed on a retry
 `;
 
 exports[`Test Retries with flag retryImmediately retry immediately after failed test 1`] = `
-"LOGGING RETRY ERRORS  retryTimes set
+"console.log
+    FIRST TRUTHY TEST
+
+      at Object.log (__tests__/retryImmediately.test.js:14:13)
+
+  console.log
+    SECOND TRUTHY TEST
+
+      at Object.log (__tests__/retryImmediately.test.js:21:11)
+
+ LOGGING RETRY ERRORS  retryTimes set
  RETRY 1 
 
     expect(received).toBeFalsy()

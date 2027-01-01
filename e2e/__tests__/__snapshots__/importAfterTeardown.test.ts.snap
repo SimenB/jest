@@ -24,11 +24,7 @@ exports[`prints useful error for imports after test is done w/ \`waitForUnhandle
 `;
 
 exports[`prints useful error for imports after test is done w/o \`waitForUnhandledRejections\` 1`] = `
-"PASS __tests__/lateImport.test.mjs
-  ✓ import after done
-
-
-ReferenceError: You are trying to \`import\` a file after the Jest environment has been torn down. From __tests__/lateImport.test.mjs.
+"ReferenceError: You are trying to \`import\` a file after the Jest environment has been torn down. From __tests__/lateImport.test.mjs.
 
        8 | test('import after done', () => {
        9 |   setTimeout(async () => {

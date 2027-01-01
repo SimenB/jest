@@ -46,26 +46,26 @@ describe.each(['module', 'commonjs'])('in a project with type %s', type => {
     "(await import('cjs-package')).default",
     "await import('esm-package')",
   ])('%s works', load => {
-    const {exitCode, stderr} = run(type, load);
+    const {exitCode, stdout} = run(type, load);
 
-    expect(stderr).toContain('1 passed');
+    expect(stdout).toContain('1 passed');
     expect(exitCode).toBe(0);
   });
 
   onNodeVersions('>=24.9.0', () => {
     test('require of an ES module works', () => {
-      const {exitCode, stderr} = run(type, "require('esm-package')");
+      const {exitCode, stdout} = run(type, "require('esm-package')");
 
-      expect(stderr).toContain('1 passed');
+      expect(stdout).toContain('1 passed');
       expect(exitCode).toBe(0);
     });
   });
 
   onNodeVersions('<24.9.0', () => {
     test('require of an ES module says to import it', () => {
-      const {exitCode, stderr} = run(type, "require('esm-package')");
+      const {exitCode, stdout} = run(type, "require('esm-package')");
 
-      expect(stderr).toContain('Must use import to load ES Module');
+      expect(stdout).toContain('Must use import to load ES Module');
       expect(exitCode).toBe(1);
     });
   });

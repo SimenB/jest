@@ -11,12 +11,7 @@ All files      |   76.47 |      100 |      50 |   76.47 |
 `;
 
 exports[`prints correct coverage report, if a CJS module is put under test without transformation 1`] = `
-"  console.log
-    this will print
-
-      at covered (module.js:11:11)
-
---------------|---------|----------|---------|---------|-------------------
+"--------------|---------|----------|---------|---------|-------------------
 File          | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 --------------|---------|----------|---------|---------|-------------------
 All files     |   59.37 |       50 |   33.33 |   59.37 |                   
@@ -26,12 +21,7 @@ All files     |   59.37 |       50 |   33.33 |   59.37 |
 `;
 
 exports[`prints correct coverage report, if a TS module is transpiled by Babel to CJS and put under test 1`] = `
-"  console.log
-    this will print
-
-      at log (module.ts:13:11)
-
---------------|---------|----------|---------|---------|-------------------
+"--------------|---------|----------|---------|---------|-------------------
 File          | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 --------------|---------|----------|---------|---------|-------------------
 All files     |   61.76 |    33.33 |   33.33 |   61.76 |                   
@@ -42,12 +32,7 @@ All files     |   61.76 |    33.33 |   33.33 |   61.76 |
 `;
 
 exports[`prints correct coverage report, if a TS module is transpiled by custom transformer to ESM put under test 1`] = `
-"  console.log
-    this will print
-
-      at covered (module.ts:13:11)
-
---------------|---------|----------|---------|---------|-------------------
+"--------------|---------|----------|---------|---------|-------------------
 File          | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 --------------|---------|----------|---------|---------|-------------------
 All files     |   61.76 |    33.33 |   33.33 |   61.76 |                   
@@ -58,12 +43,7 @@ All files     |   61.76 |    33.33 |   33.33 |   61.76 |
 `;
 
 exports[`prints correct coverage report, if an ESM module is put under test without transformation 1`] = `
-"  console.log
-    this will print
-
-      at covered (module.js:11:11)
-
---------------|---------|----------|---------|---------|-------------------
+"--------------|---------|----------|---------|---------|-------------------
 File          | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 --------------|---------|----------|---------|---------|-------------------
 All files     |   59.37 |       50 |   33.33 |   59.37 |                   
@@ -82,12 +62,7 @@ All files |       0 |        0 |       0 |       0 |
 `;
 
 exports[`prints coverage with missing sourcemaps 1`] = `
-"  console.log
-    42
-
-      at Object.log (__tests__/Thing.test.js:10:9)
-
-----------|---------|----------|---------|---------|-------------------
+"----------|---------|----------|---------|---------|-------------------
 File      | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 ----------|---------|----------|---------|---------|-------------------
 All files |     100 |      100 |     100 |     100 |                   
@@ -115,17 +90,7 @@ All files  |   76.47 |      100 |      50 |   76.47 |
 `;
 
 exports[`reports coverage with \`resetModules\` 1`] = `
-"  console.log
-    this will print
-
-      at log (module.js:11:11)
-
-  console.log
-    this will print
-
-      at log (module.js:11:11)
-
---------------|---------|----------|---------|---------|-------------------
+"--------------|---------|----------|---------|---------|-------------------
 File          | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 --------------|---------|----------|---------|---------|-------------------
 All files     |   59.37 |    33.33 |   33.33 |   59.37 |                   

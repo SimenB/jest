@@ -11,6 +11,6 @@ import runJest from '../runJest';
 it('testMatch should able to match file with cts and mts extension', () => {
   const result = runJest('test-match-ts');
   expect(result.exitCode).toBe(0);
-  const {summary} = extractSummary(result.stderr);
+  const {summary} = extractSummary(result.stdout);
   expect(summary).toMatchSnapshot();
 });

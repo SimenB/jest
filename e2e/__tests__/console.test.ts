@@ -10,8 +10,8 @@ import {extractSummary, runYarnInstall} from '../Utils';
 import runJest from '../runJest';
 
 test('console printing', () => {
-  const {stderr, exitCode} = runJest('console');
-  const {summary, rest} = extractSummary(stderr);
+  const {stdout, exitCode} = runJest('console');
+  const {summary, rest} = extractSummary(stdout);
 
   expect(exitCode).toBe(0);
   expect(rest).toMatchSnapshot();
@@ -23,10 +23,10 @@ test('console printing with --verbose', () => {
     '--verbose',
     '--no-cache',
   ]);
-  const {summary, rest} = extractSummary(stderr);
+  const {summary, rest} = extractSummary(stdout);
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(stderr).toBe('');
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
 });
@@ -40,10 +40,10 @@ test('does not print to console with --silent', () => {
     '--silent',
     '--no-cache',
   ]);
-  const {summary, rest} = extractSummary(stderr);
+  const {summary, rest} = extractSummary(stdout);
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(stderr).toBe('');
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
 });
@@ -57,10 +57,10 @@ test('respects --noStackTrace', () => {
     '--noStackTrace',
     '--no-cache',
   ]);
-  const {summary, rest} = extractSummary(stderr);
+  const {summary, rest} = extractSummary(stdout);
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(stderr).toBe('');
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
 });
@@ -74,10 +74,10 @@ test('respects noStackTrace in config', () => {
     })}`,
     '--no-cache',
   ]);
-  const {summary, rest} = extractSummary(stderr);
+  const {summary, rest} = extractSummary(stdout);
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(stderr).toBe('');
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
 });
@@ -85,10 +85,10 @@ test('respects noStackTrace in config', () => {
 // issue: https://github.com/jestjs/jest/issues/5223
 test('the jsdom console is the same as the test console', () => {
   const {stderr, stdout, exitCode} = runJest('console-jsdom');
-  const {summary, rest} = extractSummary(stderr);
+  const {summary, rest} = extractSummary(stdout);
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(stderr).toBe('');
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
 });
@@ -97,10 +97,10 @@ test('does not error out when using winston', () => {
   const dir = path.resolve(__dirname, '../console-winston');
   runYarnInstall(dir);
   const {stderr, stdout, exitCode} = runJest(dir);
-  const {summary, rest} = extractSummary(stderr);
+  const {summary, rest} = extractSummary(stdout);
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(stderr).toBe('');
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
 });

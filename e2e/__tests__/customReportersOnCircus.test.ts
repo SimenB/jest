@@ -12,6 +12,7 @@ skipSuiteOnJasmine();
 describe('Custom Reporters Integration on jest-circus', () => {
   test('valid passing assertion counts for adding reporters', () => {
     const {stdout} = runJest('custom-reporters', [
+      '--useStderr',
       '--config',
       JSON.stringify({
         reporters: [
@@ -27,6 +28,7 @@ describe('Custom Reporters Integration on jest-circus', () => {
 
   test('valid failing assertion counts for adding reporters', () => {
     const {stdout} = runJest('custom-reporters', [
+      '--useStderr',
       '--config',
       JSON.stringify({
         reporters: [
@@ -42,6 +44,7 @@ describe('Custom Reporters Integration on jest-circus', () => {
 
   test('push test case results for todo tests', () => {
     const {stdout} = runJest('custom-reporters', [
+      '--useStderr',
       '--config',
       JSON.stringify({
         reporters: [
@@ -57,6 +60,7 @@ describe('Custom Reporters Integration on jest-circus', () => {
 
   test('push test case start', () => {
     const {stdout} = runJest('custom-reporters', [
+      '--useStderr',
       '--config',
       JSON.stringify({
         reporters: ['default', '<rootDir>/reporters/TestCaseStartReporter.js'],
@@ -69,6 +73,7 @@ describe('Custom Reporters Integration on jest-circus', () => {
 
   test("doesn't push test case start for todo tests", () => {
     const {stdout} = runJest('custom-reporters', [
+      '--useStderr',
       '--config',
       JSON.stringify({
         reporters: ['default', '<rootDir>/reporters/TestCaseStartReporter.js'],
@@ -81,6 +86,7 @@ describe('Custom Reporters Integration on jest-circus', () => {
 
   test("doesn't push test case start for skip tests", () => {
     const {stdout} = runJest('custom-reporters', [
+      '--useStderr',
       '--config',
       JSON.stringify({
         reporters: ['default', '<rootDir>/reporters/TestCaseStartReporter.js'],

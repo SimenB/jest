@@ -28,7 +28,7 @@ describe('Custom snapshot resolver', () => {
     ]);
 
     expect(result.exitCode).toBe(0);
-    expect(result.stderr).toMatch('1 snapshot written from 1 test suite');
+    expect(result.stdout).toMatch('1 snapshot written from 1 test suite');
     expect(fs.readFileSync(snapshotFile, 'utf8')).toContain(
       'snapshots are written to custom location 1',
     );

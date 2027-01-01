@@ -38,6 +38,10 @@ const setupFiles = (
   });
 };
 
+// From the code that hides the cursor to the last one that restores it.
+const getPrompt = (stdout: string) =>
+  /\u001B\[\?25l[\s\S]*\u001B\[u\n/.exec(stdout)![0];
+
 test('can press "p" to filter by file name', () => {
   const input = [{keys: ['p', 'b', 'a', 'r', '\r']}, {keys: ['q']}];
   setupFiles(input);
@@ -46,9 +50,11 @@ test('can press "p" to filter by file name', () => {
     '--no-watchman',
     '--watchAll',
   ]);
-  const results = extractSummaries(stderr);
+  const prompt = getPrompt(stdout);
+  const results = extractSummaries(stdout.replace(prompt, ''));
 
-  expect(stdout).toMatchSnapshot();
+  expect(prompt).toMatchSnapshot();
+  expect(stderr).toBe('');
   expect(results).toHaveLength(2);
   for (const {rest, summary} of results) {
     expect(rest).toMatchSnapshot('test results');
@@ -65,9 +71,11 @@ test('can press "t" to filter by test name', () => {
     '--no-watchman',
     '--watchAll',
   ]);
-  const results = extractSummaries(stderr);
+  const prompt = getPrompt(stdout);
+  const results = extractSummaries(stdout.replace(prompt, ''));
 
-  expect(stdout).toMatchSnapshot();
+  expect(prompt).toMatchSnapshot();
+  expect(stderr).toBe('');
   expect(results).toHaveLength(2);
   for (const {rest, summary} of results) {
     expect(rest).toMatchSnapshot('test results');
@@ -81,13 +89,13 @@ test.each(['--findRelatedTests', '--runTestsByPath'])(
   flag => {
     setupFiles([{keys: ['a']}, {keys: ['q']}]);
 
-    const {exitCode, stderr} = runJest(DIR, [
+    const {exitCode, stdout} = runJest(DIR, [
       '--no-watchman',
       '--watchAll',
       flag,
       '__tests__/bar.spec.js',
     ]);
-    const [firstRun, secondRun] = extractSummaries(stderr);
+    const [firstRun, secondRun] = extractSummaries(stdout);
 
     expect(firstRun.rest).not.toContain('foo.spec.js');
     expect(secondRun.rest).toContain('bar.spec.js');

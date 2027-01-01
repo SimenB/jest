@@ -27,12 +27,12 @@ test('a server left open by a test does not retain the environment', () => {
     'package.json': JSON.stringify({jest: {testEnvironment: 'node'}}),
   });
 
-  const {exitCode, stderr} = runJest(DIR, [
+  const {exitCode, stdout} = runJest(DIR, [
     '--detect-leaks',
     '--forceExit',
     '--runInBand',
   ]);
 
-  expect(stderr).toMatch(/PASS\s__tests__\/a.test.js/);
+  expect(stdout).toMatch(/PASS\s__tests__\/a.test.js/);
   expect(exitCode).toBe(0);
 });

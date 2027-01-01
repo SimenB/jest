@@ -34,15 +34,15 @@ test('a failed test does not retain the environment', () => {
     `,
   });
 
-  const {exitCode, stderr, stdout} = runJest(DIR, [
+  const {exitCode, stdout} = runJest(DIR, [
     '--detect-leaks',
     '--runInBand',
     '--reporters=default',
     '--reporters=<rootDir>/reporter.js',
   ]);
 
-  expect(stderr).toContain('Expected: 2');
-  expect(stderr).not.toContain('Your test suite is leaking memory');
+  expect(stdout).toContain('Expected: 2');
+  expect(stdout).not.toContain('Your test suite is leaking memory');
   expect(stdout).toContain('a.test.js:2');
   expect(exitCode).toBe(1);
 });
@@ -61,9 +61,9 @@ test('the values of a failed test do not retain the environment', () => {
     'package.json': JSON.stringify({jest: {testEnvironment: 'node'}}),
   });
 
-  const {exitCode, stderr} = runJest(DIR, ['--detect-leaks', '--runInBand']);
+  const {exitCode, stdout} = runJest(DIR, ['--detect-leaks', '--runInBand']);
 
-  expect(stderr).toContain('Tests:       3 failed, 3 total');
-  expect(stderr).not.toContain('Your test suite is leaking memory');
+  expect(stdout).toContain('Tests:       3 failed, 3 total');
+  expect(stdout).not.toContain('Your test suite is leaking memory');
   expect(exitCode).toBe(1);
 });

@@ -12,13 +12,13 @@ import runJest from '../runJest';
 const DIR = resolve(__dirname, '../native-esm-cjs-require');
 
 test('runs ESM/CJS interop fixture (__esModule unwrapping, named exports, singleton caching)', () => {
-  const {exitCode, stderr} = runJest(
+  const {exitCode, stdout} = runJest(
     DIR,
     ['--testPathPatterns', 'cjs-esm-interop'],
     {nodeOptions: '--experimental-vm-modules --no-warnings'},
   );
 
-  const {summary} = extractSummary(stderr);
+  const {summary} = extractSummary(stdout);
 
   expect(summary).toMatchSnapshot();
   expect(exitCode).toBe(0);

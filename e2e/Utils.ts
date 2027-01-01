@@ -282,6 +282,16 @@ export const extractSummary = (stdout: string) => {
   };
 };
 
+// The `text` and `text-summary` coverage reports, without the rest of the output.
+export const extractCoverage = (stdout: string) => {
+  const lines = stdout.split('\n');
+  const start = lines.findIndex(line =>
+    /^(?:-+\||=+ Coverage summary =+$)/.test(line),
+  );
+  const end = lines.findLastIndex(line => /^(?:-+\|[-|]*|=+)$/.test(line));
+  return start === -1 ? '' : lines.slice(start, end + 1).join('\n');
+};
+
 const sortTests = (stdout: string) =>
   stdout
     .split('\n')

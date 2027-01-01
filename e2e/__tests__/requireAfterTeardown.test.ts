@@ -19,9 +19,8 @@ skipSuiteOnJasmine();
 test('prints useful error for requires after test is done w/o `waitForUnhandledRejections`', () => {
   const {exitCode, stderr} = runJest('require-after-teardown');
 
-  const {rest} = extractSummary(stderr);
   const normalized = replaceRepoRoot(
-    replaceJestBuildLineNumbers(replaceNodeInfo(rest)),
+    replaceJestBuildLineNumbers(replaceNodeInfo(stderr.trim())),
   );
   expect(exitCode).toBe(1);
   expect(normalized).toMatchSnapshot();
@@ -34,15 +33,15 @@ test('prints useful error for requires after test is done w/o `waitForUnhandledR
 });
 
 test('prints useful error for requires after test is done w/ `waitForUnhandledRejections`', () => {
-  const {exitCode, stderr} = runJest('require-after-teardown', [
+  const {exitCode, stdout} = runJest('require-after-teardown', [
     '--waitForUnhandledRejections',
   ]);
 
-  const {rest} = extractSummary(stderr);
+  const {rest} = extractSummary(stdout);
   const normalized = replaceRepoRoot(
     replaceJestBuildLineNumbers(replaceNodeInfo(rest)),
   );
   expect(exitCode).toBe(1);
   expect(normalized).toMatchSnapshot();
-  expect(stderr).toContain('(__tests__/lateRequire.test.js:11:20)');
+  expect(stdout).toContain('(__tests__/lateRequire.test.js:11:20)');
 });

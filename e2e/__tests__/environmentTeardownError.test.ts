@@ -10,11 +10,11 @@ import runJest from '../runJest';
 // This test ensures that if a custom environment's teardown throws, Jest reports the real error, not an internal error.
 describe('Environment Teardown Error', () => {
   it('reports the error thrown from teardown() in a custom environment', () => {
-    const {stderr, exitCode} = runJest('environment-teardown-error');
+    const {stdout, exitCode} = runJest('environment-teardown-error');
     expect(exitCode).toBe(1);
-    expect(stderr).toMatch('teardown error from custom environment');
+    expect(stdout).toMatch('teardown error from custom environment');
     // Should NOT contain the internal error that was seen in the regression
-    expect(stderr).not.toMatch(
+    expect(stdout).not.toMatch(
       'The "object" argument must be of type object. Received null',
     );
   });

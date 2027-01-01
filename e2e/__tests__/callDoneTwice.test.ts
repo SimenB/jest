@@ -11,8 +11,8 @@ import runJest from '../runJest';
 
 skipSuiteOnJasmine();
 test('`done()` should not be called more than once', () => {
-  const {exitCode, stderr} = runJest('call-done-twice');
-  const {rest} = extractSummary(stderr);
+  const {exitCode, stdout} = runJest('call-done-twice');
+  const {rest} = extractSummary(stdout);
   expect(rest).toMatchSnapshot();
   expect(exitCode).toBe(1);
 });

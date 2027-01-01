@@ -16,10 +16,10 @@ const DIR = resolve(__dirname, '../native-esm-sync-linker');
 // version gate used for `require(esm)` itself. On older Node, the legacy
 // async ESM path runs and is covered by the existing native-esm fixture.
 test('sync linker handles diamond + cycle graph', () => {
-  const {exitCode, stderr} = runJest(DIR, ['sync-linker.test.js'], {
+  const {exitCode, stdout} = runJest(DIR, ['sync-linker.test.js'], {
     nodeOptions: '--experimental-vm-modules --no-warnings',
   });
 
-  expect(stderr).toContain('1 passed');
+  expect(stdout).toContain('1 passed');
   expect(exitCode).toBe(0);
 });

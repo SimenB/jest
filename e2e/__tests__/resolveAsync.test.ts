@@ -13,9 +13,9 @@ test('runs test with native ESM', () => {
     nodeOptions: '--experimental-vm-modules --no-warnings',
   });
 
-  const {summary} = extractSummary(stderr);
+  const {summary} = extractSummary(stdout);
 
   expect(summary).toMatchSnapshot();
-  expect(stdout).toBe('');
+  expect(stderr).toBe('');
   expect(exitCode).toBe(0);
 });

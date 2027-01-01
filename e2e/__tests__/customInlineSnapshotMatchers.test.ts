@@ -9,13 +9,13 @@ import {extractSummary} from '../Utils';
 import runJest from '../runJest';
 
 test('works with custom inline snapshot matchers', () => {
-  const {stderr} = runJest('custom-inline-snapshot-matchers', [
+  const {stdout} = runJest('custom-inline-snapshot-matchers', [
     // Prevent adding new snapshots or rather changing the test.
     '--ci',
     'asynchronous.test.js',
   ]);
 
-  let {rest} = extractSummary(stderr);
+  let {rest} = extractSummary(stdout);
 
   rest = rest
     .split('\n')
@@ -26,13 +26,13 @@ test('works with custom inline snapshot matchers', () => {
 });
 
 test('can bail with a custom inline snapshot matcher', () => {
-  const {stderr} = runJest('custom-inline-snapshot-matchers', [
+  const {stdout} = runJest('custom-inline-snapshot-matchers', [
     // Prevent adding new snapshots or rather changing the test.
     '--ci',
     'bail.test.js',
   ]);
 
-  let {rest} = extractSummary(stderr);
+  let {rest} = extractSummary(stdout);
 
   rest = rest
     .split('\n')

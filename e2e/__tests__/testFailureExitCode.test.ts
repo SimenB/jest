@@ -265,9 +265,9 @@ test('a custom runner that interrupts a passing run does not exit as a bail', ()
     'test.test.js': '',
   });
 
-  const {exitCode, stderr} = runJest(DIR, ['--bail']);
+  const {exitCode, stdout} = runJest(DIR, ['--bail']);
 
-  expect(stderr).toContain('Test run was interrupted.');
+  expect(stdout).toContain('Test run was interrupted.');
   expect(exitCode).toBe(0);
 });
 

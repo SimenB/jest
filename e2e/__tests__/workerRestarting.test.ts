@@ -11,6 +11,6 @@ import runJest from '../runJest';
 it('all 3 test files should complete', () => {
   const result = runJest('worker-restarting');
   expect(result.exitCode).toBe(0);
-  const {summary} = extractSummary(result.stderr);
+  const {summary} = extractSummary(result.stdout);
   expect(summary).toMatchSnapshot();
 });

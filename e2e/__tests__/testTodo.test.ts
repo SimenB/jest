@@ -13,41 +13,41 @@ const dir = path.resolve(__dirname, '../test-todo');
 test('works with all statuses', () => {
   const result = runJest(dir, ['statuses.test.js']);
   expect(result.exitCode).toBe(1);
-  const {rest} = extractSummary(result.stderr);
+  const {rest} = extractSummary(result.stdout);
   expect(rest).toMatchSnapshot();
 });
 
 test('shows error messages when called with no arguments', () => {
   const result = runJest(dir, ['todoNoArgs.test.js']);
   expect(result.exitCode).toBe(1);
-  const {rest} = extractSummary(result.stderr);
+  const {rest} = extractSummary(result.stdout);
   expect(rest).toMatchSnapshot();
 });
 
 test('shows error messages when called with multiple arguments', () => {
   const result = runJest(dir, ['todoMultipleArgs.test.js']);
   expect(result.exitCode).toBe(1);
-  const {rest} = extractSummary(result.stderr);
+  const {rest} = extractSummary(result.stdout);
   expect(rest).toMatchSnapshot();
 });
 
 test('shows error messages when called with invalid argument', () => {
   const result = runJest(dir, ['todoNonString.test.js']);
   expect(result.exitCode).toBe(1);
-  const {rest} = extractSummary(result.stderr);
+  const {rest} = extractSummary(result.stdout);
   expect(rest).toMatchSnapshot();
 });
 
 test('shows todo messages when in verbose mode', () => {
   const result = runJest(dir, ['verbose.test.js', '--verbose']);
   expect(result.exitCode).toBe(0);
-  const {rest} = extractSummary(result.stderr);
+  const {rest} = extractSummary(result.stdout);
   expect(rest).toMatchSnapshot();
 });
 
 test('counts todo tests when inside of a `describe.only`', () => {
   const result = runJest(dir, ['only-todo.test.js']);
   expect(result.exitCode).toBe(0);
-  const {rest, summary} = extractSummary(result.stderr);
+  const {rest, summary} = extractSummary(result.stdout);
   expect(`${rest}\n\n${summary}`).toMatchSnapshot();
 });

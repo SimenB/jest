@@ -108,8 +108,13 @@ test('prints the text-lcov coverage report to stdout without other output of the
   expect(stderr).toContain('NOISE from a reporter');
 });
 
-test('leaves stdout alone when the JSON goes to a file', () => {
-  const {stdout} = runJest(DIR, ['--json', '--outputFile=results.json']);
+test('prints the report to stdout when the JSON goes to a file', () => {
+  const {stderr, stdout} = runJest(DIR, [
+    '--json',
+    '--outputFile=results.json',
+  ]);
 
   expect(stdout).toContain('NOISE from a reporter');
+  expect(stdout).toContain('Tests:       2 passed, 2 total');
+  expect(stderr).toBe('');
 });

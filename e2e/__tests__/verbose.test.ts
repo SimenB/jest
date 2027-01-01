@@ -9,19 +9,19 @@ import {extractSortedSummary} from '../Utils';
 import runJest from '../runJest';
 
 test('Verbose Reporter', () => {
-  const {exitCode, stderr} = runJest('verbose-reporter');
+  const {exitCode, stdout} = runJest('verbose-reporter');
 
   expect(exitCode).toBe(1);
-  expect(stderr).toMatch('works just fine');
-  expect(stderr).toMatch('does not work');
-  expect(stderr).toMatch(/Verbose\n.*?works/);
+  expect(stdout).toMatch('works just fine');
+  expect(stdout).toMatch('does not work');
+  expect(stdout).toMatch(/Verbose\n.*?works/);
 });
 
 test('per-project verbose and silent', () => {
-  const {exitCode, stderr} = runJest('verbose-per-project');
+  const {exitCode, stdout} = runJest('verbose-per-project');
 
   expect(exitCode).toBe(0);
-  const {rest, summary} = extractSortedSummary(stderr);
+  const {rest, summary} = extractSortedSummary(stdout);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
 });

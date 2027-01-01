@@ -17,21 +17,21 @@ const dir = path.resolve(__dirname, '../test-failing');
 test('works with all statuses', () => {
   const result = runJest(dir, ['statuses.test.js']);
   expect(result.exitCode).toBe(1);
-  const {rest} = extractSummary(result.stderr);
+  const {rest} = extractSummary(result.stdout);
   expect(rest).toMatchSnapshot();
 });
 
 test('works with only mode', () => {
   const result = runJest(dir, ['worksWithOnlyMode.test.js']);
   expect(result.exitCode).toBe(1);
-  const {rest} = extractSummary(result.stderr);
+  const {rest} = extractSummary(result.stdout);
   expect(rest).toMatchSnapshot();
 });
 
 test('works with skip mode', () => {
   const result = runJest(dir, ['worksWithSkipMode.test.js']);
   expect(result.exitCode).toBe(1);
-  const {rest} = extractSummary(result.stderr);
+  const {rest} = extractSummary(result.stdout);
   expect(rest).toMatchSnapshot();
 });
 

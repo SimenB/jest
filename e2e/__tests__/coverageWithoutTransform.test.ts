@@ -6,7 +6,7 @@
  */
 
 import * as path from 'path';
-import {cleanup} from '../Utils';
+import {cleanup, extractCoverage} from '../Utils';
 import runJest from '../runJest';
 
 const dir = path.resolve(__dirname, '../coverage-without-transform');
@@ -24,5 +24,5 @@ it('produces code coverage for uncovered files without transformer', () => {
   const {exitCode, stdout} = runJest(dir, ['--coverage', '--no-cache']);
 
   expect(exitCode).toBe(0);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });

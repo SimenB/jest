@@ -9,5 +9,5 @@ import runJest from '../runJest';
 
 test('suite with test cases that contain malformed sourcemaps', () => {
   const result = runJest('bad-source-map');
-  expect(result.stderr).not.toMatch('ENOENT');
+  expect(result.stdout).not.toMatch('ENOENT');
 });

@@ -9,7 +9,9 @@ import * as path from 'path';
 import runJest from '../runJest';
 
 test('`require.main` not undefined after createRequire', () => {
-  const {stdout} = runJest('require-main-after-create-require');
+  const {stdout} = runJest('require-main-after-create-require', [
+    '--useStderr',
+  ]);
 
   expect(stdout).toBe(
     path.join(

@@ -31,17 +31,17 @@ describe('Test Retries', () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.failed).toBe(false);
-    expect(result.stderr).not.toContain(logErrorsBeforeRetryErrorMessage);
+    expect(result.stdout).not.toContain(logErrorsBeforeRetryErrorMessage);
   });
 
   it('lists the tests that passed on a retry', () => {
-    const {stderr} = runJest('test-retries', [
+    const {stdout} = runJest('test-retries', [
       '--runInBand',
       '__tests__/e2e.test.js',
       '__tests__/entireDescribe.test.js',
       '__tests__/retry.test.js',
     ]);
-    const lines = stderr.split('\n');
+    const lines = stdout.split('\n');
     const start = lines.indexOf('Flaky tests that passed on a retry');
 
     // Not the tests that ran again with a failed one, or that never passed.
@@ -104,9 +104,9 @@ describe('Test Retries', () => {
   });
 
   it('has no list of flaky tests when none passed on a retry', () => {
-    const {stderr} = runJest('test-retries', ['control.test.js']);
+    const {stdout} = runJest('test-retries', ['control.test.js']);
 
-    expect(stderr).not.toContain('Flaky tests');
+    expect(stdout).not.toContain('Flaky tests');
   });
 
   it('retries entire describe blocks after beforeAll failures', () => {
@@ -131,7 +131,7 @@ describe('Test Retries', () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.failed).toBe(false);
-    expect(result.stderr).toContain(logErrorsBeforeRetryErrorMessage);
+    expect(result.stdout).toContain(logErrorsBeforeRetryErrorMessage);
     const jsonResult = JSON.parse(fs.readFileSync(outputFilePath, 'utf8'));
     expect(jsonResult.testResults[0]).toMatchObject({
       snapshot: {
@@ -153,10 +153,10 @@ describe('Test Retries', () => {
 
     expect(result.exitCode).toBe(1);
     expect(result.failed).toBe(true);
-    expect(result.stderr).toContain(
+    expect(result.stdout).toContain(
       'Cannot set retry options after tests have started running. Retry options must be set synchronously.',
     );
-    expect(result.stderr).toContain(
+    expect(result.stdout).toContain(
       'entireDescribeLateRetryTimes.test.js:10:8',
     );
   });
@@ -176,7 +176,7 @@ describe('Test Retries', () => {
 
     expect(result.exitCode).toBe(1);
     expect(result.failed).toBe(true);
-    expect(result.stderr).toContain('outside delayed error');
+    expect(result.stdout).toContain('outside delayed error');
     const jsonResult = JSON.parse(fs.readFileSync(outputFilePath, 'utf8'));
     const outsideResult = jsonResult.testResults[0].testResults.find(
       (testResult: {title: string}) =>
@@ -198,7 +198,7 @@ describe('Test Retries', () => {
 
     expect(result.exitCode).toBe(1);
     expect(result.failed).toBe(true);
-    expect(result.stderr).toContain('outside delayed rejection');
+    expect(result.stdout).toContain('outside delayed rejection');
   });
 
   it('does not retry or clear failures from an ancestor describe', () => {
@@ -217,10 +217,10 @@ describe('Test Retries', () => {
 
     expect(result.exitCode).toBe(1);
     expect(result.failed).toBe(true);
-    expect(result.stderr).toContain('outer setup failed');
-    expect(result.stderr).toContain('Snapshot: "expected"');
-    expect(result.stderr).toContain('Received: "actual"');
-    expect(result.stderr).toContain(
+    expect(result.stdout).toContain('outer setup failed');
+    expect(result.stdout).toContain('Snapshot: "expected"');
+    expect(result.stdout).toContain('Received: "actual"');
+    expect(result.stdout).toContain(
       'Expected two assertions to be called but received zero assertion calls.',
     );
     const jsonResult = JSON.parse(fs.readFileSync(outputFilePath, 'utf8'));
@@ -238,16 +238,16 @@ describe('Test Retries', () => {
 
     expect(result.exitCode).toBe(1);
     expect(result.failed).toBe(true);
-    expect(result.stderr).toContain('afterAll attempt 1');
-    expect(result.stderr).not.toContain('afterAll attempt 2');
-    expect(result.stderr).toContain('transient test failure');
-    expect(result.stderr).toContain('mixed afterAll attempt 1');
-    expect(result.stderr).not.toContain('mixed afterAll attempt 2');
-    expect(result.stderr).toContain('persistent beforeAll failure');
-    expect(result.stderr).toContain('fails on every attempt');
-    expect(result.stderr).toContain('process error after todo');
-    expect(result.stderr).toContain('suppressed afterAll expected');
-    expect(result.stderr).toContain('suppressed afterAll actual');
+    expect(result.stdout).toContain('afterAll attempt 1');
+    expect(result.stdout).not.toContain('afterAll attempt 2');
+    expect(result.stdout).toContain('transient test failure');
+    expect(result.stdout).toContain('mixed afterAll attempt 1');
+    expect(result.stdout).not.toContain('mixed afterAll attempt 2');
+    expect(result.stdout).toContain('persistent beforeAll failure');
+    expect(result.stdout).toContain('fails on every attempt');
+    expect(result.stdout).toContain('process error after todo');
+    expect(result.stdout).toContain('suppressed afterAll expected');
+    expect(result.stdout).toContain('suppressed afterAll actual');
   });
 
   it('takes precedence over global test retries in its subtree', () => {
@@ -333,7 +333,7 @@ describe('Test Retries', () => {
 
     expect(result.exitCode).toBe(1);
     expect(result.failed).toBe(true);
-    expect(result.stderr).toContain('global delayed rejection');
+    expect(result.stdout).toContain('global delayed rejection');
   });
 
   it('retries for a delayed rejection from a nested hook', () => {
@@ -351,7 +351,7 @@ describe('Test Retries', () => {
 
     expect(result.exitCode).toBe(1);
     expect(result.failed).toBe(true);
-    expect(result.stderr).toContain('nested delayed hook rejection');
+    expect(result.stdout).toContain('nested delayed hook rejection');
     const jsonResult = JSON.parse(fs.readFileSync(outputFilePath, 'utf8'));
     expect(jsonResult.testResults[0].testResults).toEqual(
       expect.arrayContaining([
@@ -379,7 +379,7 @@ describe('Test Retries', () => {
 
     expect(result.exitCode).toBe(1);
     expect(result.failed).toBe(true);
-    expect(result.stderr).toContain('afterAll unhandled rejection');
+    expect(result.stdout).toContain('afterAll unhandled rejection');
     const jsonResult = JSON.parse(fs.readFileSync(outputFilePath, 'utf8'));
     expect(jsonResult.testResults[0].testResults).toEqual(
       expect.arrayContaining([
@@ -414,15 +414,15 @@ describe('Test Retries', () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.failed).toBe(false);
-    expect(result.stderr).toContain(logErrorsBeforeRetryErrorMessage);
+    expect(result.stdout).toContain(logErrorsBeforeRetryErrorMessage);
   });
 
   it('logs error(s) before retry', () => {
     const result = runJest('test-retries', ['logErrorsBeforeRetries.test.js']);
     expect(result.exitCode).toBe(0);
     expect(result.failed).toBe(false);
-    expect(result.stderr).toContain(logErrorsBeforeRetryErrorMessage);
-    expect(extractSummary(result.stderr).rest).toMatchSnapshot();
+    expect(result.stdout).toContain(logErrorsBeforeRetryErrorMessage);
+    expect(extractSummary(result.stdout).rest).toMatchSnapshot();
   });
 
   it('logs the inner errors of an AggregateError before retry', () => {
@@ -431,18 +431,18 @@ describe('Test Retries', () => {
     ]);
     expect(result.exitCode).toBe(0);
     expect(result.failed).toBe(false);
-    expect(result.stderr).toContain(logErrorsBeforeRetryErrorMessage);
-    expect(result.stderr).toContain('Errors contained in AggregateError:');
-    expect(result.stderr).not.toContain('[errors]:');
-    expect(extractSummary(result.stderr).rest).toMatchSnapshot();
+    expect(result.stdout).toContain(logErrorsBeforeRetryErrorMessage);
+    expect(result.stdout).toContain('Errors contained in AggregateError:');
+    expect(result.stdout).not.toContain('[errors]:');
+    expect(extractSummary(result.stdout).rest).toMatchSnapshot();
   });
 
   it('wait before retry', () => {
     const result = runJest('test-retries', ['waitBeforeRetry.test.js']);
     expect(result.exitCode).toBe(0);
     expect(result.failed).toBe(false);
-    expect(result.stderr).toContain(logErrorsBeforeRetryErrorMessage);
-    expect(extractSummary(result.stderr).rest).toMatchSnapshot();
+    expect(result.stdout).toContain(logErrorsBeforeRetryErrorMessage);
+    expect(extractSummary(result.stdout).rest).toMatchSnapshot();
   });
 
   it('wait before retry with fake timers', () => {
@@ -451,8 +451,8 @@ describe('Test Retries', () => {
     ]);
     expect(result.exitCode).toBe(0);
     expect(result.failed).toBe(false);
-    expect(result.stderr).toContain(logErrorsBeforeRetryErrorMessage);
-    expect(extractSummary(result.stderr).rest).toMatchSnapshot();
+    expect(result.stdout).toContain(logErrorsBeforeRetryErrorMessage);
+    expect(extractSummary(result.stdout).rest).toMatchSnapshot();
   });
 
   it('with flag retryImmediately retry immediately after failed test', () => {
@@ -467,12 +467,11 @@ describe('Test Retries', () => {
       at Object.log (__tests__/retryImmediately.test.js:21:11)`;
 
     const result = runJest('test-retries', ['retryImmediately.test.js']);
-    const stdout = result.stdout.trim();
     expect(result.exitCode).toBe(0);
     expect(result.failed).toBe(false);
-    expect(result.stderr).toContain(logErrorsBeforeRetryErrorMessage);
-    expect(stdout).toBe(logMessage);
-    expect(extractSummary(result.stderr).rest).toMatchSnapshot();
+    expect(result.stdout).toContain(logErrorsBeforeRetryErrorMessage);
+    expect(result.stdout).toContain(logMessage);
+    expect(extractSummary(result.stdout).rest).toMatchSnapshot();
   });
 
   it('reporter shows more than 1 invocation if test is retried', () => {
@@ -619,7 +618,7 @@ describe('Concurrent Test Retries', () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.failed).toBe(false);
-    expect(result.stderr).not.toContain(logErrorsBeforeRetryErrorMessage);
+    expect(result.stdout).not.toContain(logErrorsBeforeRetryErrorMessage);
   });
 
   it('retries concurrent tests with their entire describe block', () => {
@@ -651,12 +650,11 @@ describe('Concurrent Test Retries', () => {
     const result = runJest('test-retries', [
       'retryImmediatelyConcurrent.test.js',
     ]);
-    const stdout = result.stdout.trim();
     expect(result.exitCode).toBe(0);
     expect(result.failed).toBe(false);
-    expect(result.stderr).toContain(logErrorsBeforeRetryErrorMessage);
-    expect(stdout).toBe(logMessage);
-    expect(extractSummary(result.stderr).rest).toMatchSnapshot();
+    expect(result.stdout).toContain(logErrorsBeforeRetryErrorMessage);
+    expect(result.stdout).toContain(logMessage);
+    expect(extractSummary(result.stdout).rest).toMatchSnapshot();
   });
 
   it('reporter shows more than 1 invocation if test is retried', () => {

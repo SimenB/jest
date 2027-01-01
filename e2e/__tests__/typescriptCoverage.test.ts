@@ -6,7 +6,7 @@
  */
 
 import * as path from 'path';
-import {runYarnInstall} from '../Utils';
+import {extractCoverage, runYarnInstall} from '../Utils';
 import runJest from '../runJest';
 
 it('instruments and collects coverage for typescript files', () => {
@@ -15,5 +15,5 @@ it('instruments and collects coverage for typescript files', () => {
   const {stdout} = runJest(dir, ['--coverage', '--no-cache'], {
     stripAnsi: true,
   });
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });

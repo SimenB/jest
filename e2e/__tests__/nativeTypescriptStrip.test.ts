@@ -22,16 +22,16 @@ describe('native type stripping', () => {
   });
 
   test('points at a real transformer for TypeScript that needs code generation', () => {
-    const {exitCode, stderr} = runJest(
+    const {exitCode, stdout} = runJest(
       resolve(__dirname, '../native-typescript-strip-unsupported'),
       [],
       {nodeOptions: '--experimental-vm-modules --no-warnings'},
     );
 
     expect(exitCode).toBe(1);
-    expect(stderr).toContain(
+    expect(stdout).toContain(
       'TypeScript enum is not supported in strip-only mode',
     );
-    expect(stderr).toContain('@babel/preset-typescript');
+    expect(stdout).toContain('@babel/preset-typescript');
   });
 });

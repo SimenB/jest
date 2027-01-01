@@ -48,8 +48,8 @@ test('Node crawler picks up symlinked files when option is set as flag', () => {
     '--no-watchman',
   ]);
 
-  expect(stdout).toBe('');
-  expect(stderr).toContain('Test Suites: 1 passed, 1 total');
+  expect(stderr).toBe('');
+  expect(stdout).toContain('Test Suites: 1 passed, 1 total');
   expect(exitCode).toBe(0);
 });
 
@@ -67,8 +67,8 @@ test('Node crawler picks up symlinked files when using the fdir crawler', () => 
     '--no-watchman',
   ]);
 
-  expect(stdout).toBe('');
-  expect(stderr).toContain('Test Suites: 1 passed, 1 total');
+  expect(stderr).toBe('');
+  expect(stdout).toContain('Test Suites: 1 passed, 1 total');
   expect(exitCode).toBe(0);
 });
 

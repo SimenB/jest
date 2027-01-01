@@ -45,7 +45,7 @@ describe('setImmediate', () => {
   test('fakes setImmediate', () => {
     const result = runJest('fake-timers/set-immediate');
 
-    expect(result.stderr).toMatch('setImmediate test');
+    expect(result.stdout).toMatch('setImmediate test');
     expect(result.exitCode).toBe(0);
   });
 });
@@ -54,7 +54,7 @@ describe('requestAnimationFrame', () => {
   test('fakes requestAnimationFrame', () => {
     const result = runJest('fake-timers/request-animation-frame');
 
-    expect(result.stderr).toMatch('requestAnimationFrame test');
+    expect(result.stdout).toMatch('requestAnimationFrame test');
     expect(result.exitCode).toBe(0);
   });
 });
@@ -68,7 +68,7 @@ describe('useRealTimers', () => {
 
   test('restores spies on fake timers', () => {
     const result = runJest('fake-timers/restore-spies');
-    expect(result.stderr).toMatch('4 passed, 4 total');
+    expect(result.stdout).toMatch('4 passed, 4 total');
     expect(result.exitCode).toBe(0);
   });
 });

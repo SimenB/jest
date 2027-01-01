@@ -21,11 +21,7 @@ exports[`prints useful error for requires after test is done w/ \`waitForUnhandl
 `;
 
 exports[`prints useful error for requires after test is done w/o \`waitForUnhandledRejections\` 1`] = `
-"PASS __tests__/lateRequire.test.js
-  ✓ require after done
-
-
-ReferenceError: You are trying to \`require\` a file after the Jest environment has been torn down. From __tests__/lateRequire.test.js.
+"ReferenceError: You are trying to \`require\` a file after the Jest environment has been torn down. From __tests__/lateRequire.test.js.
 
        9 | test('require after done', () => {
       10 |   setTimeout(() => {

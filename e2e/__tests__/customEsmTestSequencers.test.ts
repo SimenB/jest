@@ -16,7 +16,7 @@ test('run prioritySequence', () => {
   });
 
   expect(result.exitCode).toBe(0);
-  const sequence = extractSummary(result.stderr)
+  const sequence = extractSummary(result.stdout)
     .rest.replaceAll('PASS ', '')
     .split('\n');
   expect(sequence).toEqual([

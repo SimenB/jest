@@ -23,14 +23,14 @@ test('removes its process error listeners when a test file throws while loading'
 });
 
 test('does not crash when a promise rejects before the test file throws', () => {
-  const {exitCode, stderr, stdout} = runJest('circus-load-failure', [
+  const {exitCode, stdout} = runJest('circus-load-failure', [
     '--runInBand',
     '__tests__/rejectsAndThrows.test.js',
   ]);
 
   expect(exitCode).toBe(1);
   expect(stdout).toContain('unhandledRejection: 0');
-  expect(stderr).not.toContain('rejected while loading the test file');
+  expect(stdout).not.toContain('rejected while loading the test file');
 });
 
 test.each([
@@ -41,7 +41,7 @@ test.each([
     ['first error', 'second error'],
   ],
 ])('reports %s when a test file throws', (_, testFile, messages) => {
-  const {exitCode, stderr} = runJest(
+  const {exitCode, stdout} = runJest(
     'circus-load-failure',
     ['--runInBand', `__tests__/${testFile}.test.js`, '--reporters=default'],
     {timeout: 30_000},
@@ -49,7 +49,7 @@ test.each([
 
   expect(exitCode).toBe(1);
   for (const message of messages) {
-    expect(stderr).toContain(message);
+    expect(stdout).toContain(message);
   }
-  expect(stderr).toContain('[Circular cause]');
+  expect(stdout).toContain('[Circular cause]');
 });

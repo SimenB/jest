@@ -27,12 +27,12 @@ test('CLI accepts exact file names if matchers matched', () => {
   expect(result.exitCode).toBe(0);
 
   const {rest, summary} = extractSummary(
-    result.stderr.replace('\\\\foo\\\\bar', '\\/foo\\/bar'),
+    result.stdout.replace('\\\\foo\\\\bar', '\\/foo\\/bar'),
   );
 
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
-  expect(result.stdout).toBe('');
+  expect(result.stderr).toContain('Force exiting Jest');
 });
 
 test('CLI skips exact file names if no matchers matched', () => {

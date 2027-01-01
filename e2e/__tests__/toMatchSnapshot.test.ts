@@ -27,15 +27,15 @@ test('basic support', () => {
     writeFiles(TESTS_DIR, {
       [filename]: template(['{apple: "original value"}']),
     });
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('1 snapshot written from 1 test suite.');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('1 snapshot written from 1 test suite.');
     expect(exitCode).toBe(0);
   }
 
   {
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('Snapshots:   1 passed, 1 total');
-    expect(stderr).not.toMatch('1 snapshot written from 1 test suite.');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('Snapshots:   1 passed, 1 total');
+    expect(stdout).not.toMatch('1 snapshot written from 1 test suite.');
     expect(exitCode).toBe(0);
   }
 
@@ -43,19 +43,19 @@ test('basic support', () => {
     writeFiles(TESTS_DIR, {
       [filename]: template(['{apple: "updated value"}']),
     });
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('Snapshot name: `snapshots 1`');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('Snapshot name: `snapshots 1`');
     expect(exitCode).toBe(1);
   }
 
   {
-    const {stderr, exitCode} = runJest(DIR, [
+    const {stdout, exitCode} = runJest(DIR, [
       '-w=1',
       '--ci=false',
       filename,
       '-u',
     ]);
-    expect(stderr).toMatch('1 snapshot updated from 1 test suite.');
+    expect(stdout).toMatch('1 snapshot updated from 1 test suite.');
     expect(exitCode).toBe(0);
   }
 });
@@ -71,14 +71,14 @@ test('error thrown before snapshot', () => {
     writeFiles(TESTS_DIR, {
       [filename]: template(['true', '{a: "original"}']),
     });
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('1 snapshot written from 1 test suite.');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('1 snapshot written from 1 test suite.');
     expect(exitCode).toBe(0);
   }
 
   {
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('Snapshots:   1 passed, 1 total');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('Snapshots:   1 passed, 1 total');
     expect(exitCode).toBe(0);
   }
 
@@ -86,8 +86,8 @@ test('error thrown before snapshot', () => {
     writeFiles(TESTS_DIR, {
       [filename]: template(['false', '{a: "original"}']),
     });
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('Snapshots:   0 total');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('Snapshots:   0 total');
     expect(exitCode).toBe(1);
   }
 });
@@ -101,19 +101,19 @@ test('first snapshot fails, second passes', () => {
 
   {
     writeFiles(TESTS_DIR, {[filename]: template(["'apple'", "'banana'"])});
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('2 snapshots written from 1 test suite.');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('2 snapshots written from 1 test suite.');
     expect(exitCode).toBe(0);
   }
 
   {
     writeFiles(TESTS_DIR, {[filename]: template(["'kiwi'", "'banana'"])});
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('Snapshot name: `snapshots 1`');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('Snapshot name: `snapshots 1`');
     // Match lines separately because empty line has been replaced with space:
-    expect(stderr).toMatch('Snapshot: "apple"');
-    expect(stderr).toMatch('Received: "kiwi"');
-    expect(stderr).toMatch('Snapshots:   1 failed, 1 passed, 2 total');
+    expect(stdout).toMatch('Snapshot: "apple"');
+    expect(stdout).toMatch('Received: "kiwi"');
+    expect(stdout).toMatch('Snapshots:   1 failed, 1 passed, 2 total');
     expect(exitCode).toBe(1);
   }
 });
@@ -131,15 +131,15 @@ test('does not mark snapshots as obsolete in skipped tests', () => {
 
   {
     writeFiles(TESTS_DIR, {[filename]: template(['test'])});
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('1 snapshot written from 1 test suite.');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('1 snapshot written from 1 test suite.');
     expect(exitCode).toBe(0);
   }
 
   {
     writeFiles(TESTS_DIR, {[filename]: template(['test.skip'])});
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('Snapshots:   0 total');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('Snapshots:   0 total');
     expect(exitCode).toBe(0);
   }
 });
@@ -153,20 +153,20 @@ test('does not mark hinted snapshots as obsolete in skipped tests', () => {
 
   {
     writeFiles(TESTS_DIR, {[filename]: template(['test'])});
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('1 snapshot written from 1 test suite.');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('1 snapshot written from 1 test suite.');
     expect(exitCode).toBe(0);
   }
 
   {
     writeFiles(TESTS_DIR, {[filename]: template(['test.skip'])});
-    const {stderr, exitCode} = runJest(DIR, [
+    const {stdout, exitCode} = runJest(DIR, [
       '-w=1',
       '--ci=false',
       '-u',
       filename,
     ]);
-    expect(stderr).not.toMatch('removed');
+    expect(stdout).not.toMatch('removed');
     expect(exitCode).toBe(0);
     // `-u` deletes whatever obsolete detection missed, so the key surviving is
     // the proof the hint did not hide it from its own test.
@@ -191,13 +191,13 @@ test('does not mark hinted snapshots as obsolete in deselected tests', () => {
     `);
 
   writeFiles(TESTS_DIR, {[filename]: template()});
-  expect(runJest(DIR, ['-w=1', '--ci=false', filename]).stderr).toMatch(
+  expect(runJest(DIR, ['-w=1', '--ci=false', filename]).stdout).toMatch(
     '3 snapshots written from 1 test suite.',
   );
 
   // A test the name pattern skips over reports as pending, same as `test.skip`,
   // so its snapshots have to survive the update the matching test triggers.
-  const {stderr, exitCode} = runJest(DIR, [
+  const {stdout, exitCode} = runJest(DIR, [
     '-w=1',
     '--ci=false',
     '-t',
@@ -206,7 +206,7 @@ test('does not mark hinted snapshots as obsolete in deselected tests', () => {
     filename,
   ]);
 
-  expect(stderr).not.toMatch('removed');
+  expect(stdout).not.toMatch('removed');
   expect(exitCode).toBe(0);
   const snapshot = fs.readFileSync(
     path.join(TESTS_DIR, '__snapshots__', `${filename}.snap`),
@@ -228,21 +228,21 @@ test('does not mark hinted snapshots as obsolete in failing tests', () => {
     `);
 
   writeFiles(TESTS_DIR, {[filename]: template(['true'])});
-  expect(runJest(DIR, ['-w=1', '--ci=false', filename]).stderr).toMatch(
+  expect(runJest(DIR, ['-w=1', '--ci=false', filename]).stdout).toMatch(
     '1 snapshot written from 1 test suite.',
   );
 
   // Updating snapshots is the usual response to a failure, so the failing
   // test's own snapshots must not be swept up by the same run.
   writeFiles(TESTS_DIR, {[filename]: template(['false'])});
-  const {stderr, exitCode} = runJest(DIR, [
+  const {stdout, exitCode} = runJest(DIR, [
     '-w=1',
     '--ci=false',
     '-u',
     filename,
   ]);
 
-  expect(stderr).not.toMatch('removed');
+  expect(stdout).not.toMatch('removed');
   expect(exitCode).toBe(1);
   const snapshot = fs.readFileSync(
     path.join(TESTS_DIR, '__snapshots__', `${filename}.snap`),
@@ -267,7 +267,7 @@ testOnCircus(
     writeFiles(TESTS_DIR, {
       [filename]: template(['test', 'expect(true).toBe(true)']),
     });
-    expect(runJest(DIR, ['-w=1', '--ci=false', filename]).stderr).toMatch(
+    expect(runJest(DIR, ['-w=1', '--ci=false', filename]).stdout).toMatch(
       '1 snapshot written from 1 test suite.',
     );
 
@@ -276,14 +276,14 @@ testOnCircus(
     writeFiles(TESTS_DIR, {
       [filename]: template(['test.failing', "throw new Error('boom')"]),
     });
-    const {stderr, exitCode} = runJest(DIR, [
+    const {stdout, exitCode} = runJest(DIR, [
       '-w=1',
       '--ci=false',
       '-u',
       filename,
     ]);
 
-    expect(stderr).not.toMatch('removed');
+    expect(stdout).not.toMatch('removed');
     expect(exitCode).toBe(0);
     const snapshot = fs.readFileSync(
       path.join(TESTS_DIR, '__snapshots__', `${filename}.snap`),
@@ -302,8 +302,8 @@ test('accepts custom snapshot name', () => {
 
   {
     writeFiles(TESTS_DIR, {[filename]: template()});
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('1 snapshot written from 1 test suite.');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('1 snapshot written from 1 test suite.');
     expect(exitCode).toBe(0);
   }
 });
@@ -317,22 +317,22 @@ test('handles property matchers', () => {
 
   {
     writeFiles(TESTS_DIR, {[filename]: template(['new Date()'])});
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('1 snapshot written from 1 test suite.');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('1 snapshot written from 1 test suite.');
     expect(exitCode).toBe(0);
   }
 
   {
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('Snapshots:   1 passed, 1 total');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('Snapshots:   1 passed, 1 total');
     expect(exitCode).toBe(0);
   }
 
   {
     writeFiles(TESTS_DIR, {[filename]: template(['"string"'])});
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('Snapshot name: `handles property matchers 1`');
-    expect(stderr).toMatch('Snapshots:   1 failed, 1 total');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('Snapshot name: `handles property matchers 1`');
+    expect(stdout).toMatch('Snapshots:   1 failed, 1 total');
     expect(exitCode).toBe(1);
   }
 });
@@ -345,8 +345,8 @@ test('ignores extra array properties in property matchers', () => {
     });
     `,
   });
-  const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-  expect(stderr).toMatch('1 snapshot written from 1 test suite.');
+  const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+  expect(stdout).toMatch('1 snapshot written from 1 test suite.');
   expect(exitCode).toBe(0);
 });
 
@@ -359,8 +359,8 @@ test('handles invalid property matchers', () => {
       });
     `,
     });
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('Expected properties must be an object');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('Expected properties must be an object');
     expect(exitCode).toBe(1);
   }
   {
@@ -370,9 +370,9 @@ test('handles invalid property matchers', () => {
       });
     `,
     });
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('Expected properties must be an object');
-    expect(stderr).toMatch(
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('Expected properties must be an object');
+    expect(stdout).toMatch(
       "To provide a hint without properties: toMatchSnapshot('hint')",
     );
     expect(exitCode).toBe(1);
@@ -384,9 +384,9 @@ test('handles invalid property matchers', () => {
       });
     `,
     });
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('Expected properties must be an object');
-    expect(stderr).toMatch(
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('Expected properties must be an object');
+    expect(stdout).toMatch(
       "To provide a hint without properties: toMatchSnapshot('hint')",
     );
     expect(exitCode).toBe(1);
@@ -403,25 +403,25 @@ test('handles property matchers with hint', () => {
 
   {
     writeFiles(TESTS_DIR, {[filename]: template(['new Date()'])});
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('1 snapshot written from 1 test suite.');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('1 snapshot written from 1 test suite.');
     expect(exitCode).toBe(0);
   }
 
   {
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('Snapshots:   1 passed, 1 total');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('Snapshots:   1 passed, 1 total');
     expect(exitCode).toBe(0);
   }
 
   {
     writeFiles(TESTS_DIR, {[filename]: template(['"string"'])});
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch(
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch(
       'Snapshot name: `handles property matchers with hint: descriptive hint 1`',
     );
-    expect(stderr).toMatch('Expected properties');
-    expect(stderr).toMatch('Snapshots:   1 failed, 1 total');
+    expect(stdout).toMatch('Expected properties');
+    expect(stdout).toMatch('Snapshots:   1 failed, 1 total');
     expect(exitCode).toBe(1);
   }
 });
@@ -436,35 +436,35 @@ test('handles property matchers with deep properties', () => {
 
   {
     writeFiles(TESTS_DIR, {[filename]: template(['new Date()', '"Jest"'])});
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('1 snapshot written from 1 test suite.');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('1 snapshot written from 1 test suite.');
     expect(exitCode).toBe(0);
   }
 
   {
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('Snapshots:   1 passed, 1 total');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('Snapshots:   1 passed, 1 total');
     expect(exitCode).toBe(0);
   }
 
   {
     writeFiles(TESTS_DIR, {[filename]: template(['"string"', '"Jest"'])});
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch(
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch(
       'Snapshot name: `handles property matchers with deep properties 1`',
     );
-    expect(stderr).toMatch('Expected properties');
-    expect(stderr).toMatch('Snapshots:   1 failed, 1 total');
+    expect(stdout).toMatch('Expected properties');
+    expect(stdout).toMatch('Snapshots:   1 failed, 1 total');
     expect(exitCode).toBe(1);
   }
 
   {
     writeFiles(TESTS_DIR, {[filename]: template(['new Date()', '"CHANGED"'])});
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch(
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch(
       'Snapshot name: `handles property matchers with deep properties 1`',
     );
-    expect(stderr).toMatch('Snapshots:   1 failed, 1 total');
+    expect(stdout).toMatch('Snapshots:   1 failed, 1 total');
     expect(exitCode).toBe(1);
   }
 });

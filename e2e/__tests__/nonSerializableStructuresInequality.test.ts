@@ -33,11 +33,11 @@ const testIn2Workers = async (
     {stripAnsi: true, timeout: 5000},
   );
 
-  await waitUntil(({stderr}) => stderr.includes('Ran all test suites.'));
+  await waitUntil(({stdout}) => stdout.includes('Ran all test suites.'));
 
-  const {stderr} = await end();
+  const {stdout} = await end();
 
-  return extractSortedSummary(stderr);
+  return extractSortedSummary(stdout);
 };
 
 beforeEach(() => {

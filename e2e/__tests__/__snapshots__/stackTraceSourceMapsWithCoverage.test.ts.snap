@@ -16,5 +16,12 @@ exports[`processes stack traces and code frames with source maps with coverage 1
       16 |
 
       at error (lib.ts:14:9)
-      at Object.<anonymous> (__tests__/fails.ts:10:8)"
+      at Object.<anonymous> (__tests__/fails.ts:10:8)
+
+----------|---------|----------|---------|---------|-------------------
+File      | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+----------|---------|----------|---------|---------|-------------------
+All files |     100 |      100 |     100 |     100 |                   
+ lib.ts   |     100 |      100 |     100 |     100 |                   
+----------|---------|----------|---------|---------|-------------------"
 `;

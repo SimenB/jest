@@ -7,7 +7,7 @@
 
 import {tmpdir} from 'os';
 import * as path from 'path';
-import {cleanup, extractSummary, writeFiles} from '../Utils';
+import {cleanup, extractCoverage, extractSummary, writeFiles} from '../Utils';
 import runJest from '../runJest';
 
 const DIR = path.resolve(tmpdir(), 'find-related-tests-test');
@@ -27,14 +27,14 @@ describe('--findRelatedTests flag', () => {
       'package.json': JSON.stringify({jest: {testEnvironment: 'node'}}),
     });
 
-    const {stdout} = runJest(DIR, ['a.js']);
+    let {stdout} = runJest(DIR, ['a.js']);
     expect(stdout).toMatch('');
 
-    const {stderr} = runJest(DIR, ['--findRelatedTests', 'a.js']);
-    expect(stderr).toMatch('PASS __tests__/test.test.js');
+    ({stdout} = runJest(DIR, ['--findRelatedTests', 'a.js']));
+    expect(stdout).toMatch('PASS __tests__/test.test.js');
 
     const summaryMsg = 'Ran all test suites related to files matching a.js.';
-    expect(stderr).toMatch(summaryMsg);
+    expect(stdout).toMatch(summaryMsg);
   });
 
   test('says which paths it skipped because they are outside roots', () => {
@@ -79,14 +79,14 @@ describe('--findRelatedTests flag', () => {
       'package.json': JSON.stringify({jest: {testEnvironment: 'node'}}),
     });
 
-    const {stdout} = runJest(DIR, ['A.JS']);
+    let {stdout} = runJest(DIR, ['A.JS']);
     expect(stdout).toMatch('');
 
-    const {stderr} = runJest(DIR, ['--findRelatedTests', 'A.JS']);
-    expect(stderr).toMatch('PASS __tests__/test.test.js');
+    ({stdout} = runJest(DIR, ['--findRelatedTests', 'A.JS']));
+    expect(stdout).toMatch('PASS __tests__/test.test.js');
 
     const summaryMsg = 'Ran all test suites related to files matching A.JS.';
-    expect(stderr).toMatch(summaryMsg);
+    expect(stdout).toMatch(summaryMsg);
   });
 
   test('runs tests related to filename with a custom dependency extractor', () => {
@@ -131,15 +131,15 @@ describe('--findRelatedTests flag', () => {
       }),
     });
 
-    const {stdout} = runJest(DIR, ['a.js']);
+    let {stdout} = runJest(DIR, ['a.js']);
     expect(stdout).toMatch('');
 
-    const {stderr} = runJest(DIR, ['--findRelatedTests', 'a.js']);
-    expect(stderr).toMatch('PASS __tests__/test.test.js');
-    expect(stderr).not.toMatch('PASS __tests__/test-skip-deps.test.js');
+    ({stdout} = runJest(DIR, ['--findRelatedTests', 'a.js']));
+    expect(stdout).toMatch('PASS __tests__/test.test.js');
+    expect(stdout).not.toMatch('PASS __tests__/test-skip-deps.test.js');
 
     const summaryMsg = 'Ran all test suites related to files matching a.js.';
-    expect(stderr).toMatch(summaryMsg);
+    expect(stdout).toMatch(summaryMsg);
   });
 
   test('runs tests related to filename with a custom dependency extractor written in ESM', () => {
@@ -181,15 +181,15 @@ describe('--findRelatedTests flag', () => {
       }),
     });
 
-    const {stdout} = runJest(DIR, ['a.js']);
+    let {stdout} = runJest(DIR, ['a.js']);
     expect(stdout).toMatch('');
 
-    const {stderr} = runJest(DIR, ['--findRelatedTests', 'a.js']);
-    expect(stderr).toMatch('PASS __tests__/test.test.js');
-    expect(stderr).not.toMatch('PASS __tests__/test-skip-deps.test.js');
+    ({stdout} = runJest(DIR, ['--findRelatedTests', 'a.js']));
+    expect(stdout).toMatch('PASS __tests__/test.test.js');
+    expect(stdout).not.toMatch('PASS __tests__/test-skip-deps.test.js');
 
     const summaryMsg = 'Ran all test suites related to files matching a.js.';
-    expect(stderr).toMatch(summaryMsg);
+    expect(stdout).toMatch(summaryMsg);
   });
 
   test('generates coverage report for filename', () => {
@@ -212,15 +212,16 @@ describe('--findRelatedTests flag', () => {
     });
 
     let stdout;
-    let stderr;
 
-    ({stdout, stderr} = runJest(DIR, [], {stripAnsi: true}));
+    ({stdout} = runJest(DIR, [], {stripAnsi: true}));
     let summary;
     let rest;
-    ({summary, rest} = extractSummary(stderr));
+    ({summary, rest} = extractSummary(stdout));
     expect(summary).toMatchSnapshot();
     expect(
       rest
+        .replace(extractCoverage(stdout), '')
+        .trim()
         .split('\n')
         .map(s => s.trim())
         .sort()
@@ -228,19 +229,19 @@ describe('--findRelatedTests flag', () => {
     ).toMatchSnapshot();
 
     // both a.js and b.js should be in the coverage
-    expect(stdout).toMatchSnapshot();
+    expect(extractCoverage(stdout)).toMatchSnapshot();
 
-    ({stdout, stderr} = runJest(DIR, ['--findRelatedTests', 'a.js'], {
+    ({stdout} = runJest(DIR, ['--findRelatedTests', 'a.js'], {
       stripAnsi: true,
     }));
 
-    ({summary, rest} = extractSummary(stderr));
+    ({summary, rest} = extractSummary(stdout));
 
     expect(summary).toMatchSnapshot();
     // should only run a.js
-    expect(rest).toMatchSnapshot();
+    expect(rest.replace(extractCoverage(stdout), '').trim()).toMatchSnapshot();
     // coverage should be collected only for a.js
-    expect(stdout).toMatchSnapshot();
+    expect(extractCoverage(stdout)).toMatchSnapshot();
   });
 
   test('coverage configuration is applied correctly', () => {
@@ -261,16 +262,16 @@ describe('--findRelatedTests flag', () => {
       }),
     });
 
-    let stdout;
-    let stderr;
-    ({stdout, stderr} = runJest(DIR, ['--findRelatedTests', 'a.js', 'b.js'], {
+    const {stdout} = runJest(DIR, ['--findRelatedTests', 'a.js', 'b.js'], {
       stripAnsi: true,
-    }));
+    });
 
-    const {summary, rest} = extractSummary(stderr);
+    const {summary, rest} = extractSummary(stdout);
     expect(summary).toMatchSnapshot();
     expect(
       rest
+        .replace(extractCoverage(stdout), '')
+        .trim()
         .split('\n')
         .map(s => s.trim())
         .sort()
@@ -278,14 +279,14 @@ describe('--findRelatedTests flag', () => {
     ).toMatchSnapshot();
 
     // Only a.js should be in the report
-    expect(stdout).toMatchSnapshot();
-    expect(stdout).toMatch('a.js');
-    expect(stdout).not.toMatch('b.js');
+    expect(extractCoverage(stdout)).toMatchSnapshot();
+    expect(extractCoverage(stdout)).toMatch('a.js');
+    expect(extractCoverage(stdout)).not.toMatch('b.js');
 
-    ({stdout, stderr} = runJest(DIR, ['--findRelatedTests', 'b.js']));
+    const result = runJest(DIR, ['--findRelatedTests', 'b.js']);
 
     // Neither a.js or b.js should be in the report
-    expect(stdout).toMatch('No tests found');
-    expect(stderr).toBe('');
+    expect(result.stdout).toMatch('No tests found');
+    expect(result.stderr).toBe('');
   });
 });

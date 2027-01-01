@@ -71,16 +71,16 @@ describe('watch mode with symlinks', () => {
     cleanup(OUTSIDE_DIR);
   });
 
-  const numberOfTestRuns = (stderr: string): number =>
-    stderr.match(/Ran all test suites\./g)?.length ?? 0;
+  const numberOfTestRuns = (stdout: string): number =>
+    stdout.match(/Ran all test suites\./g)?.length ?? 0;
 
   test('discovers symlinked test files and re-runs when the target changes', async () => {
     testRun = runContinuous(DIR, ['--watchAll', '--no-watchman']);
 
     // The symlinked test is crawled at its link path and runs alongside the
     // plain one.
-    await testRun.waitUntil(({stderr}) => numberOfTestRuns(stderr) === 1);
-    expect(testRun.getCurrentOutput().stderr).toContain(
+    await testRun.waitUntil(({stdout}) => numberOfTestRuns(stdout) === 1);
+    expect(testRun.getCurrentOutput().stdout).toContain(
       'Test Suites: 2 passed, 2 total',
     );
 
@@ -90,8 +90,8 @@ describe('watch mode with symlinks', () => {
       path.join(DIR, 'linked', 'target.js'),
       "test('linked 2', () => { expect(2).toBe(2); });\n",
     );
-    await testRun.waitUntil(({stderr}) => numberOfTestRuns(stderr) === 2);
-    expect(testRun.getCurrentOutput().stderr).toContain(
+    await testRun.waitUntil(({stdout}) => numberOfTestRuns(stdout) === 2);
+    expect(testRun.getCurrentOutput().stdout).toContain(
       'Tests:       3 passed, 3 total',
     );
 
@@ -99,31 +99,31 @@ describe('watch mode with symlinks', () => {
     // the watched root, so nothing re-runs.
     fs.appendFileSync(path.join(OUTSIDE_DIR, 'inner.js'), '// changed\n');
     await sleep(3000);
-    expect(numberOfTestRuns(testRun.getCurrentOutput().stderr)).toBe(2);
+    expect(numberOfTestRuns(testRun.getCurrentOutput().stdout)).toBe(2);
   });
 
   test('picks up a symlink created while watching', async () => {
     testRun = runContinuous(DIR, ['--watchAll', '--no-watchman']);
-    await testRun.waitUntil(({stderr}) => numberOfTestRuns(stderr) === 1);
+    await testRun.waitUntil(({stdout}) => numberOfTestRuns(stdout) === 1);
 
     fs.symlinkSync(
       path.join(DIR, 'linked', 'target.js'),
       path.join(DIR, '__tests__', 'added.test.js'),
       'junction',
     );
-    await testRun.waitUntil(({stderr}) => numberOfTestRuns(stderr) === 2);
-    expect(testRun.getCurrentOutput().stderr).toContain(
+    await testRun.waitUntil(({stdout}) => numberOfTestRuns(stdout) === 2);
+    expect(testRun.getCurrentOutput().stdout).toContain(
       'Test Suites: 3 passed, 3 total',
     );
   });
 
   test('removes a symlinked test file that is deleted', async () => {
     testRun = runContinuous(DIR, ['--watchAll', '--no-watchman']);
-    await testRun.waitUntil(({stderr}) => numberOfTestRuns(stderr) === 1);
+    await testRun.waitUntil(({stdout}) => numberOfTestRuns(stdout) === 1);
 
     fs.unlinkSync(path.join(DIR, '__tests__', 'linked.test.js'));
-    await testRun.waitUntil(({stderr}) => numberOfTestRuns(stderr) === 2);
-    expect(testRun.getCurrentOutput().stderr).toContain(
+    await testRun.waitUntil(({stdout}) => numberOfTestRuns(stdout) === 2);
+    expect(testRun.getCurrentOutput().stdout).toContain(
       'Test Suites: 1 passed, 1 total',
     );
   });

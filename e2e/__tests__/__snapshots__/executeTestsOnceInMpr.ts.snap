@@ -1,6 +1,11 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Tests are executed only once even in an MPR 1`] = `
-"PASS foo/folder/my-test-bar.js
+"console.log
+    Bar!
+
+      at Object.log (my-test-bar.js:1:27)
+
+PASS foo/folder/my-test-bar.js
   ✓ bar"
 `;

@@ -34,8 +34,8 @@ test('works with a single snapshot', () => {
     writeFiles(TESTS_DIR, {
       [filename]: template(['3', '1' /* retries */]),
     });
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('1 snapshot written from 1 test suite.');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('1 snapshot written from 1 test suite.');
     expect(exitCode).toBe(0);
   }
 
@@ -43,9 +43,9 @@ test('works with a single snapshot', () => {
     writeFiles(TESTS_DIR, {
       [filename]: template(['index', '2' /* retries */]),
     });
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('Received: 2');
-    expect(stderr).toMatch('1 snapshot failed from 1 test suite.');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('Received: 2');
+    expect(stdout).toMatch('1 snapshot failed from 1 test suite.');
     expect(exitCode).toBe(1);
   }
 
@@ -53,8 +53,8 @@ test('works with a single snapshot', () => {
     writeFiles(TESTS_DIR, {
       [filename]: template(['index', '4' /* retries */]),
     });
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('Snapshots:   1 passed, 1 total');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('Snapshots:   1 passed, 1 total');
     expect(exitCode).toBe(0);
   }
 });
@@ -82,11 +82,11 @@ exports[\`with retries flaky snapshot 1\`] = \`3\`;
 `,
   });
 
-  const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+  const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
 
   expect(exitCode).toBe(0);
-  expect(stderr).toMatch('1 snapshot written from 1 test suite.');
-  expect(stderr).toMatch('Snapshots:   1 written, 1 passed, 2 total');
+  expect(stdout).toMatch('1 snapshot written from 1 test suite.');
+  expect(stdout).toMatch('Snapshots:   1 written, 1 passed, 2 total');
 });
 
 test('reports a snapshot added on a discarded attempt as written', () => {
@@ -112,11 +112,11 @@ exports[\`existing 1\`] = \`"old"\`;
 `,
   });
 
-  const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+  const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
 
   expect(exitCode).toBe(0);
-  expect(stderr).toMatch('1 snapshot written from 1 test suite.');
-  expect(stderr).toMatch('Snapshots:   1 written, 1 passed, 2 total');
+  expect(stdout).toMatch('1 snapshot written from 1 test suite.');
+  expect(stdout).toMatch('Snapshots:   1 written, 1 passed, 2 total');
 });
 
 test('still reports a snapshot only reached on a discarded attempt as obsolete', () => {
@@ -144,12 +144,12 @@ exports[\`varies 2\`] = \`"b"\`;
 `,
   });
 
-  const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+  const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
 
   // Matches a run without retries: an obsolete snapshot is reported and fails
   // the run, even though every test passed.
   expect(exitCode).toBe(1);
-  expect(stderr).toMatch('Snapshots:   1 obsolete, 1 passed, 1 total');
+  expect(stdout).toMatch('Snapshots:   1 obsolete, 1 passed, 1 total');
 });
 
 test('keeps counters for colliding full names across an immediate retry', () => {
@@ -178,7 +178,7 @@ test('keeps counters for colliding full names across an immediate retry', () => 
 
   writeFiles(TESTS_DIR, {[filename]: template([])});
 
-  const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+  const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
   const snapshot = fs.readFileSync(
     path.join(TESTS_DIR, '__snapshots__', `${filename}.snap`),
     'utf8',
@@ -187,7 +187,7 @@ test('keeps counters for colliding full names across an immediate retry', () => 
   // The two full names collide, so the second test's key must keep counting
   // from the first test's, even though the flaky test was cleared in between.
   expect(exitCode).toBe(0);
-  expect(stderr).toMatch('Snapshots:   2 written, 2 total');
+  expect(stdout).toMatch('Snapshots:   2 written, 2 total');
   expect(snapshot).toContain('exports[`a b c 1`] = `"first"`;');
   expect(snapshot).toContain('exports[`a b c 2`] = `"second"`;');
 });
@@ -215,14 +215,14 @@ test('scopes retry cleanup to the test, not its enclosing hooks', () => {
 
   writeFiles(TESTS_DIR, {[filename]: template([])});
 
-  const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+  const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
 
   // `beforeAll` runs outside the test, so its snapshot is written once and
   // survives the retry. The `beforeEach` and test snapshots belong to the test,
   // so the discarded attempt's copies are rolled back and written once each.
   expect(exitCode).toBe(0);
-  expect(stderr).toMatch('3 snapshots written from 1 test suite.');
-  expect(stderr).toMatch('Snapshots:   3 written, 3 total');
+  expect(stdout).toMatch('3 snapshots written from 1 test suite.');
+  expect(stdout).toMatch('Snapshots:   3 written, 3 total');
 });
 
 test('keeps concurrent tests independent when one of them retries', () => {
@@ -243,7 +243,7 @@ test('keeps concurrent tests independent when one of them retries', () => {
 
   writeFiles(TESTS_DIR, {[filename]: template([])});
 
-  const {stderr, exitCode} = runJest(DIR, [
+  const {stdout, exitCode} = runJest(DIR, [
     '-w=1',
     '--maxConcurrency=1',
     '--ci=false',
@@ -251,8 +251,8 @@ test('keeps concurrent tests independent when one of them retries', () => {
   ]);
 
   expect(exitCode).toBe(0);
-  expect(stderr).toMatch('2 snapshots written from 1 test suite.');
-  expect(stderr).toMatch('Snapshots:   2 written, 2 total');
+  expect(stdout).toMatch('2 snapshots written from 1 test suite.');
+  expect(stdout).toMatch('Snapshots:   2 written, 2 total');
 });
 
 test('works when multiple tests have snapshots but only one of them failed multiple times', () => {
@@ -273,8 +273,8 @@ test('works when multiple tests have snapshots but only one of them failed multi
     writeFiles(TESTS_DIR, {
       [filename]: template(['3', '2' /* retries */]),
     });
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('2 snapshots written from 1 test suite.');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('2 snapshots written from 1 test suite.');
     expect(exitCode).toBe(0);
   }
 
@@ -282,9 +282,9 @@ test('works when multiple tests have snapshots but only one of them failed multi
     writeFiles(TESTS_DIR, {
       [filename]: template(['index', '2' /* retries */]),
     });
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('Received: 2');
-    expect(stderr).toMatch('1 snapshot failed from 1 test suite.');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('Received: 2');
+    expect(stdout).toMatch('1 snapshot failed from 1 test suite.');
     expect(exitCode).toBe(1);
   }
 
@@ -292,8 +292,8 @@ test('works when multiple tests have snapshots but only one of them failed multi
     writeFiles(TESTS_DIR, {
       [filename]: template(['index', '4' /* retries */]),
     });
-    const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
-    expect(stderr).toMatch('Snapshots:   2 passed, 2 total');
+    const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+    expect(stdout).toMatch('Snapshots:   2 passed, 2 total');
     expect(exitCode).toBe(0);
   }
 });
@@ -332,14 +332,14 @@ test('preserves snapshot updates across describe and test retries', () => {
   `);
 
   writeFiles(TESTS_DIR, {[filename]: template([])});
-  const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
+  const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false', filename]);
   const snapshotContents = fs.readFileSync(
     path.join(TESTS_DIR, '__snapshots__', `${filename}.snap`),
     'utf8',
   );
   const testContents = fs.readFileSync(path.join(TESTS_DIR, filename), 'utf8');
 
-  expect(stderr).toMatch('5 snapshots written from 1 test suite.');
+  expect(stdout).toMatch('5 snapshots written from 1 test suite.');
   expect(snapshotContents).toContain('= `"before external"`;');
   expect(snapshotContents).toContain('= `2`;');
   expect(snapshotContents.match(/exports\[/g)).toHaveLength(2);

@@ -10,7 +10,7 @@ import runJest from '../runJest';
 for (const reporter of ['default', 'summary']) {
   describe(`${reporter} reporter`, () => {
     test('prints failure messages when total number of test suites is over summaryThreshold', () => {
-      const {exitCode, stderr} = runJest('summary-threshold', [
+      const {exitCode, stdout} = runJest('summary-threshold', [
         '--config',
         JSON.stringify({
           reporters: [[reporter, {summaryThreshold: 2}]],
@@ -18,10 +18,10 @@ for (const reporter of ['default', 'summary']) {
       ]);
 
       expect(exitCode).toBe(1);
-      expect(stderr).toMatch(
+      expect(stdout).toMatch(
         /Summary of all failing tests(\n|.)*expect\(1\)\.toBe\(0\)/,
       );
-      expect(stderr).toMatch(
+      expect(stdout).toMatch(
         /Summary of all failing tests(\n|.)*expect\(2\)\.toBe\(0\)/,
       );
     });

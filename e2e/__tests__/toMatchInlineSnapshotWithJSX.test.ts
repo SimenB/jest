@@ -109,7 +109,7 @@ it('successfully runs the tests with external babel config', () => {
   const updateSnapshotRun = runJest(DIR, ['--updateSnapshot']);
 
   expect(updateSnapshotRun.exitCode).toBe(0);
-  expect(updateSnapshotRun.stderr).toContain('1 snapshot updated.');
+  expect(updateSnapshotRun.stdout).toContain('1 snapshot updated.');
 });
 
 it('successfully runs the tests with inline babel config', () => {
@@ -158,5 +158,5 @@ it('successfully runs the tests with inline babel config', () => {
   const updateSnapshotRun = runJest(DIR, ['--updateSnapshot']);
 
   expect(updateSnapshotRun.exitCode).toBe(0);
-  expect(updateSnapshotRun.stderr).toContain('1 snapshot updated.');
+  expect(updateSnapshotRun.stdout).toContain('1 snapshot updated.');
 });

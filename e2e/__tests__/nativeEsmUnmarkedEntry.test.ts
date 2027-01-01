@@ -12,11 +12,11 @@ import runJest from '../runJest';
 const DIR = resolve(__dirname, '../native-esm-unmarked-entry');
 
 test('loads test and setup files without a type:module marker as ES modules when they use top-level await', () => {
-  const {exitCode, stderr} = runJest(DIR, [], {
+  const {exitCode, stdout} = runJest(DIR, [], {
     nodeOptions: '--experimental-vm-modules --no-warnings',
   });
 
-  const {summary} = extractSummary(stderr);
+  const {summary} = extractSummary(stdout);
 
   expect(summary).toMatchSnapshot();
   expect(exitCode).toBe(0);

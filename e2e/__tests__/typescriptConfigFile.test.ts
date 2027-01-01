@@ -36,11 +36,11 @@ test('works with single typescript config that imports something', () => {
     },
   );
 
-  expect(stderr).toContain('PASS __tests__/mytest.alpha.js');
-  expect(stderr).toContain('PASS __tests__/mytest.common.js');
-  expect(stderr).toContain('Test Suites: 2 passed, 2 total');
+  expect(stdout).toContain('PASS __tests__/mytest.alpha.js');
+  expect(stdout).toContain('PASS __tests__/mytest.common.js');
+  expect(stdout).toContain('Test Suites: 2 passed, 2 total');
   expect(exitCode).toBe(0);
-  expect(stdout).toBe('');
+  expect(stderr).toBe('');
 });
 
 test('works with multiple typescript configs', () => {
@@ -65,11 +65,11 @@ test('works with multiple typescript configs', () => {
     },
   );
 
-  expect(stderr).toContain('PASS __tests__/mytest.alpha.js');
-  expect(stderr).toContain('PASS __tests__/mytest.beta.js');
-  expect(stderr).toContain('Test Suites: 2 passed, 2 total');
+  expect(stdout).toContain('PASS __tests__/mytest.alpha.js');
+  expect(stdout).toContain('PASS __tests__/mytest.beta.js');
+  expect(stdout).toContain('Test Suites: 2 passed, 2 total');
   expect(exitCode).toBe(0);
-  expect(stdout).toBe('');
+  expect(stderr).toBe('');
 });
 
 test('works with multiple typescript configs that import something', () => {
@@ -98,15 +98,15 @@ test('works with multiple typescript configs that import something', () => {
     },
   );
 
-  expect(stderr).toContain('PASS __tests__/mytest.alpha.js');
-  expect(stderr).toContain('PASS __tests__/mytest.beta.js');
-  expect(stderr).toContain('PASS __tests__/mytest.common.js');
-  expect(stderr.replace('PASS __tests__/mytest.common.js', '')).toContain(
+  expect(stdout).toContain('PASS __tests__/mytest.alpha.js');
+  expect(stdout).toContain('PASS __tests__/mytest.beta.js');
+  expect(stdout).toContain('PASS __tests__/mytest.common.js');
+  expect(stdout.replace('PASS __tests__/mytest.common.js', '')).toContain(
     'PASS __tests__/mytest.common.js',
   );
-  expect(stderr).toContain('Test Suites: 4 passed, 4 total');
+  expect(stdout).toContain('Test Suites: 4 passed, 4 total');
   expect(exitCode).toBe(0);
-  expect(stdout).toBe('');
+  expect(stderr).toBe('');
 });
 
 describe('config loader', () => {

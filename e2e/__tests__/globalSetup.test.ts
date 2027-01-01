@@ -89,7 +89,7 @@ test('globalSetup function gets global config object and project config as param
     '--cache=true',
   ]);
 
-  expect(result.stdout).toBe("[ 'pass' ]\ntrue");
+  expect(result.stdout).toContain("[ 'pass' ]\ntrue");
 });
 
 test('should call globalSetup function of multiple projects', () => {
@@ -170,7 +170,7 @@ test('globalSetup works with default export', () => {
     '--cache=true',
   ]);
 
-  expect(result.stdout).toBe("[ 'pass' ]\ntrue");
+  expect(result.stdout).toContain("[ 'pass' ]\ntrue");
 });
 
 test('globalSetup throws with named export', () => {

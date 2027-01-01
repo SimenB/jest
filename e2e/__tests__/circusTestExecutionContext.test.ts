@@ -10,12 +10,12 @@ import runJest from '../runJest';
 skipSuiteOnJasmine();
 
 test('does not leave a storage enabled for each test file that already ran', () => {
-  const {exitCode, stderr} = runJest('circus-test-execution-context', [
+  const {exitCode, stdout} = runJest('circus-test-execution-context', [
     '--runInBand',
   ]);
 
   expect(exitCode).toBe(0);
-  const counts = stderr
+  const counts = stdout
     .matchAll(/live storages: (\d+)/g)
     .map(([, count]) => count)
     .toArray();

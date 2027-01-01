@@ -10,6 +10,6 @@ import runJest from '../runJest';
 
 it('all 3 test files should complete', () => {
   const result = runJest('worker-restart-before-send');
-  const {summary} = extractSummary(result.stderr);
+  const {summary} = extractSummary(result.stdout);
   expect(summary).toMatchSnapshot();
 });

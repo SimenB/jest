@@ -229,7 +229,7 @@ describe('jest --collect-tests', () => {
         ...emptyResults,
         processed: true,
       });
-      expect(stdout).toBe('');
+      expect(stdout).toContain('Test results written to: ');
     } finally {
       cleanup(dir);
     }

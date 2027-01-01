@@ -12,11 +12,11 @@ import runJest from '../runJest';
 const DIR = resolve(__dirname, '../native-esm-js-esm-syntax-fallback');
 
 test('falls back to native ESM when a .js dependency contains ESM syntax but has no type:module marker', () => {
-  const {exitCode, stderr} = runJest(DIR, [], {
+  const {exitCode, stdout} = runJest(DIR, [], {
     nodeOptions: '--experimental-vm-modules --no-warnings',
   });
 
-  const {summary} = extractSummary(stderr);
+  const {summary} = extractSummary(stdout);
 
   expect(summary).toMatchSnapshot();
   expect(exitCode).toBe(0);

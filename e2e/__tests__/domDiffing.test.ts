@@ -12,7 +12,7 @@ import runJest from '../runJest';
 test('should work without error', () => {
   const output = runJest('dom-diffing');
   expect(output.failed).toBe(true);
-  const {rest, summary} = extractSummary(output.stderr);
+  const {rest, summary} = extractSummary(output.stdout);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
 });

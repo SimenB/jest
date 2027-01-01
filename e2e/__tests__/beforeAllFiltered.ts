@@ -5,15 +5,17 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import {extractSummary} from '../Utils';
 import runJest from '../runJest';
 
 describe('Correct BeforeAll run', () => {
   it('ensures the BeforeAll of ignored suite is not run', () => {
-    let {stdout} = runJest('before-all-filtered');
+    const {stdout} = runJest('before-all-filtered');
+    const {rest} = extractSummary(stdout);
 
     // for some reason Circus does not have the `Object` part
-    stdout = stdout.replaceAll(/at Object.log \(/g, 'at log (');
+    const normalized = rest.replaceAll(/at Object.log \(/g, 'at log (');
 
-    expect(stdout).toMatchSnapshot();
+    expect(normalized).toMatchSnapshot();
   });
 });

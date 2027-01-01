@@ -8,8 +8,8 @@
 import runJest from '../runJest';
 
 test('provides `require.main` set to test suite module', () => {
-  const {stderr, stdout} = runJest('require-main');
+  const {stdout} = runJest('require-main');
   expect(stdout).not.toMatch('No tests found');
-  expect(stderr).toMatch(/PASS __tests__(\/|\\+)loader\.test\.js/);
-  expect(stderr).toMatch(/PASS __tests__(\/|\\+)entry-main\.test\.js/);
+  expect(stdout).toMatch(/PASS __tests__(\/|\\+)loader\.test\.js/);
+  expect(stdout).toMatch(/PASS __tests__(\/|\\+)entry-main\.test\.js/);
 });

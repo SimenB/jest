@@ -10,7 +10,7 @@ import runJest from '../runJest';
 
 test('handles test names with different line endings in snapshots', () => {
   const result = runJest('snapshot-crlf');
-  const {summary} = extractSummary(result.stderr);
+  const {summary} = extractSummary(result.stdout);
 
   expect(result.exitCode).toBe(0);
   expect(summary).toMatchSnapshot();

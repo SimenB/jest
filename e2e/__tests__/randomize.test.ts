@@ -14,8 +14,7 @@ skipSuiteOnJasmine();
 
 const dir = path.resolve(__dirname, '../randomize');
 
-const trimFirstLine = (str: string): string =>
-  str.split('\n').slice(1).join('\n');
+const removeTestFile = (str: string): string => str.replace(/^PASS .*\n/m, '');
 
 function runJestTwice(
   dir: string,
@@ -34,8 +33,8 @@ test('works with passing tests', () => {
     '123',
   ]);
 
-  const rest1 = trimFirstLine(extractSummary(result1.stderr).rest);
-  const rest2 = trimFirstLine(extractSummary(result2.stderr).rest);
+  const rest1 = removeTestFile(extractSummary(result1.stdout).rest);
+  const rest2 = removeTestFile(extractSummary(result2.stdout).rest);
 
   expect(rest1).toEqual(rest2);
   expect(rest1).toMatchSnapshot();
@@ -48,8 +47,8 @@ test('works with each', () => {
     '123',
   ]);
 
-  const rest1 = trimFirstLine(extractSummary(result1.stderr).rest);
-  const rest2 = trimFirstLine(extractSummary(result2.stderr).rest);
+  const rest1 = removeTestFile(extractSummary(result1.stdout).rest);
+  const rest2 = removeTestFile(extractSummary(result2.stdout).rest);
 
   expect(rest1).toEqual(rest2);
   expect(rest1).toMatchSnapshot();
@@ -63,8 +62,8 @@ test('works with hooks', () => {
   ]);
 
   // Change in formatting could change this one
-  const rest1 = trimFirstLine(extractSummary(result1.stderr).rest);
-  const rest2 = trimFirstLine(extractSummary(result2.stderr).rest);
+  const rest1 = removeTestFile(extractSummary(result1.stdout).rest);
+  const rest2 = removeTestFile(extractSummary(result2.stdout).rest);
 
   expect(rest1).toEqual(rest2);
   expect(rest1).toMatchSnapshot();
@@ -77,8 +76,8 @@ test('works with snapshots', () => {
     '123',
   ]);
 
-  const rest1 = trimFirstLine(extractSummary(result1.stderr).rest);
-  const rest2 = trimFirstLine(extractSummary(result2.stderr).rest);
+  const rest1 = removeTestFile(extractSummary(result1.stdout).rest);
+  const rest2 = removeTestFile(extractSummary(result2.stdout).rest);
 
   expect(rest1).toEqual(rest2);
   expect(rest1).toMatchSnapshot();

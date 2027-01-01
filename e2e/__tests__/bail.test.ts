@@ -39,13 +39,13 @@ test.each([
   [['--bail=0'], 'Test Suites: 3 failed, 3 total'],
   [['--bail=1', '--no-bail'], 'Test Suites: 3 failed, 3 total'],
 ])('%j', (args, summary) => {
-  const {exitCode, stderr} = runJest(DIR, [
+  const {exitCode, stdout} = runJest(DIR, [
     '--runInBand',
     '--no-cache',
     ...args,
   ]);
 
-  expect(stderr).toContain(summary);
+  expect(stdout).toContain(summary);
   expect(exitCode).toBe(1);
 });
 

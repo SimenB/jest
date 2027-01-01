@@ -18,8 +18,8 @@ import runJest from '../runJest';
 const DIR = path.resolve(tmpdir(), 'globalVariables.test');
 const TEST_DIR = path.resolve(DIR, '__tests__');
 
-function cleanStderr(stderr: string) {
-  const {rest} = extractSummary(stderr);
+function cleanStderr(stdout: string) {
+  const {rest} = extractSummary(stdout);
   return rest.replaceAll(/.*(jest-jasmine2).*\n/g, '');
 }
 
@@ -43,9 +43,9 @@ test('basic test constructs', () => {
   `;
 
   writeFiles(TEST_DIR, {[filename]: content});
-  const {stderr, exitCode} = runJest(DIR);
+  const {stdout, exitCode} = runJest(DIR);
 
-  const {summary, rest} = extractSummary(stderr);
+  const {summary, rest} = extractSummary(stdout);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
   expect(exitCode).toBe(0);
@@ -81,9 +81,9 @@ test('interleaved describe and test children order', () => {
   `;
 
   writeFiles(TEST_DIR, {[filename]: content});
-  const {stderr, exitCode} = runJest(DIR);
+  const {stdout, exitCode} = runJest(DIR);
 
-  const {summary, rest} = extractSummary(stderr);
+  const {summary, rest} = extractSummary(stdout);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
   expect(exitCode).toBe(0);
@@ -112,9 +112,9 @@ test('skips', () => {
   `;
 
   writeFiles(TEST_DIR, {[filename]: content});
-  const {stderr, exitCode} = runJest(DIR);
+  const {stdout, exitCode} = runJest(DIR);
 
-  const {summary, rest} = extractSummary(stderr);
+  const {summary, rest} = extractSummary(stdout);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
   expect(exitCode).toBe(0);
@@ -142,9 +142,9 @@ test('only', () => {
   `;
 
   writeFiles(TEST_DIR, {[filename]: content});
-  const {stderr, exitCode} = runJest(DIR);
+  const {stdout, exitCode} = runJest(DIR);
 
-  const {summary, rest} = extractSummary(stderr);
+  const {summary, rest} = extractSummary(stdout);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
   expect(exitCode).toBe(0);
@@ -157,10 +157,10 @@ test('cannot have describe with no implementation', () => {
   `;
 
   writeFiles(TEST_DIR, {[filename]: content});
-  const {stderr, exitCode} = runJest(DIR);
+  const {stdout, exitCode} = runJest(DIR);
 
-  const rest = cleanStderr(stderr);
-  const {summary} = extractSummary(stderr);
+  const rest = cleanStderr(stdout);
+  const {summary} = extractSummary(stdout);
 
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
@@ -176,10 +176,10 @@ test('cannot test with no implementation', () => {
   `;
 
   writeFiles(TEST_DIR, {[filename]: content});
-  const {stderr, exitCode} = runJest(DIR);
+  const {stdout, exitCode} = runJest(DIR);
 
-  const {summary} = extractSummary(stderr);
-  expect(cleanStderr(stderr)).toMatchSnapshot();
+  const {summary} = extractSummary(stdout);
+  expect(cleanStderr(stdout)).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
   expect(exitCode).toBe(1);
 });
@@ -207,9 +207,9 @@ test('skips with expand arg', () => {
   `;
 
   writeFiles(TEST_DIR, {[filename]: content});
-  const {stderr, exitCode} = runJest(DIR, ['--expand']);
+  const {stdout, exitCode} = runJest(DIR, ['--expand']);
 
-  const {summary, rest} = extractSummary(stderr);
+  const {summary, rest} = extractSummary(stdout);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
   expect(exitCode).toBe(0);
@@ -237,9 +237,9 @@ test('only with expand arg', () => {
   `;
 
   writeFiles(TEST_DIR, {[filename]: content});
-  const {stderr, exitCode} = runJest(DIR, ['--expand']);
+  const {stdout, exitCode} = runJest(DIR, ['--expand']);
 
-  const {summary, rest} = extractSummary(stderr);
+  const {summary, rest} = extractSummary(stdout);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
   expect(exitCode).toBe(0);
@@ -254,10 +254,10 @@ test('cannot test with no implementation with expand arg', () => {
   `;
 
   writeFiles(TEST_DIR, {[filename]: content});
-  const {stderr, exitCode} = runJest(DIR, ['--expand']);
+  const {stdout, exitCode} = runJest(DIR, ['--expand']);
 
-  const {summary} = extractSummary(stderr);
-  expect(cleanStderr(stderr)).toMatchSnapshot();
+  const {summary} = extractSummary(stdout);
+  expect(cleanStderr(stdout)).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
   expect(exitCode).toBe(1);
 });
@@ -272,9 +272,9 @@ test('function as describe() descriptor', () => {
   `;
 
   writeFiles(TEST_DIR, {[filename]: content});
-  const {stderr, exitCode} = runJest(DIR);
+  const {stdout, exitCode} = runJest(DIR);
 
-  const {summary, rest} = extractSummary(stderr);
+  const {summary, rest} = extractSummary(stdout);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
   expect(exitCode).toBe(0);
@@ -288,9 +288,9 @@ test('function as it() descriptor', () => {
   `;
 
   writeFiles(TEST_DIR, {[filename]: content});
-  const {stderr, exitCode} = runJest(DIR);
+  const {stdout, exitCode} = runJest(DIR);
 
-  const {summary, rest} = extractSummary(stderr);
+  const {summary, rest} = extractSummary(stdout);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
   expect(exitCode).toBe(0);
@@ -306,9 +306,9 @@ test("Symbol's `dispose` are available", () => {
 `;
 
   writeFiles(TEST_DIR, {[filename]: content});
-  const {stderr, exitCode} = runJest(DIR);
+  const {stdout, exitCode} = runJest(DIR);
 
-  const {summary, rest} = extractSummary(stderr);
+  const {summary, rest} = extractSummary(stdout);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
   expect(exitCode).toBe(0);

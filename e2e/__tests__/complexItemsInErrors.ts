@@ -53,11 +53,11 @@ test('handles functions that close over outside variables', async () => {
     {stripAnsi: true, timeout: 10_000},
   );
 
-  await waitUntil(({stderr}) => stderr.includes('Ran all test suites.'));
+  await waitUntil(({stdout}) => stdout.includes('Ran all test suites.'));
 
-  const {stderr} = await end();
+  const {stdout} = await end();
 
-  const {rest} = extractSortedSummary(stderr);
+  const {rest} = extractSortedSummary(stdout);
   expect(rest).toMatchSnapshot();
 });
 
@@ -80,10 +80,10 @@ test('handles errors with BigInt', async () => {
     {stripAnsi: true, timeout: 5000},
   );
 
-  await waitUntil(({stderr}) => stderr.includes('Ran all test suites.'));
+  await waitUntil(({stdout}) => stdout.includes('Ran all test suites.'));
 
-  const {stderr} = await end();
+  const {stdout} = await end();
 
-  const {rest} = extractSortedSummary(stderr);
+  const {rest} = extractSortedSummary(stdout);
   expect(rest).toMatchSnapshot();
 });

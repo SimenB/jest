@@ -80,14 +80,14 @@ test('can pass projects or global config', () => {
               hasteImplModulePath: '<rootDir>/../hasteImpl.js',
             },}`,
   });
-  let stderr;
+  let stdout;
 
-  ({stderr} = runJest(DIR, ['--no-watchman', '--config', 'base_config.js']));
-  expect(stderr).toMatch(
+  ({stdout} = runJest(DIR, ['--no-watchman', '--config', 'base_config.js']));
+  expect(stdout).toMatch(
     'The name `file1` was looked up in the Haste module map. It cannot be resolved, because there exists several different files',
   );
 
-  expect(extractSummary(stderr).summary).toMatchSnapshot();
+  expect(extractSummary(stdout).summary).toMatchSnapshot();
 
   writeFiles(DIR, {
     'global_config.js': `
@@ -100,7 +100,7 @@ test('can pass projects or global config', () => {
     `,
   });
 
-  ({stderr} = runJest(DIR, [
+  ({stdout} = runJest(DIR, [
     '--no-watchman',
     '-i',
     '--projects',
@@ -111,17 +111,17 @@ test('can pass projects or global config', () => {
     'base_config.js',
   ]));
 
-  const result1 = extractSummary(stderr);
+  const result1 = extractSummary(stdout);
   expect(result1.summary).toMatchSnapshot();
   expect(sortLines(result1.rest)).toMatchSnapshot();
 
-  ({stderr} = runJest(DIR, [
+  ({stdout} = runJest(DIR, [
     '--no-watchman',
     '-i',
     '--config',
     'global_config.js',
   ]));
-  const result2 = extractSummary(stderr);
+  const result2 = extractSummary(stdout);
 
   expect(result2.summary).toMatchSnapshot();
   expect(sortLines(result2.rest)).toMatchSnapshot();
@@ -199,9 +199,9 @@ test.each([{projectPath: 'packages/somepackage'}, {projectPath: 'packages/*'}])(
     });
 
     const {stdout, stderr, exitCode} = runJest(DIR, ['--no-watchman']);
-    expect(stderr).toContain('PASS somepackage packages/somepackage/test.js');
-    expect(stderr).toContain('Test Suites: 1 passed, 1 total');
-    expect(stdout).toBe('');
+    expect(stdout).toContain('PASS somepackage packages/somepackage/test.js');
+    expect(stdout).toContain('Test Suites: 1 passed, 1 total');
+    expect(stderr).toBe('');
     expect(exitCode).toBe(0);
   },
 );
@@ -249,9 +249,9 @@ test.each([
     });
 
     const {stdout, stderr, exitCode} = runJest(DIR, ['--no-watchman']);
-    expect(stderr).toContain(`PASS ${displayName} ${projectPath}/test.js`);
-    expect(stderr).toContain('Test Suites: 1 passed, 1 total');
-    expect(stdout).toBe('');
+    expect(stdout).toContain(`PASS ${displayName} ${projectPath}/test.js`);
+    expect(stdout).toContain('Test Suites: 1 passed, 1 total');
+    expect(stderr).toBe('');
     expect(exitCode).toBe(0);
   },
 );
@@ -281,11 +281,11 @@ test('projects can be workspaces with non-JS/JSON files', () => {
 
   const {exitCode, stdout, stderr} = runJest(DIR, ['--no-watchman']);
 
-  expect(stderr).toContain('Test Suites: 2 passed, 2 total');
-  expect(stderr).toContain('PASS packages/project1/__tests__/file1.test.js');
-  expect(stderr).toContain('PASS packages/project2/__tests__/file2.test.js');
-  expect(stderr).toContain('Ran all test suites in 2 projects.');
-  expect(stdout).toBe('');
+  expect(stdout).toContain('Test Suites: 2 passed, 2 total');
+  expect(stdout).toContain('PASS packages/project1/__tests__/file1.test.js');
+  expect(stdout).toContain('PASS packages/project2/__tests__/file2.test.js');
+  expect(stdout).toContain('Ran all test suites in 2 projects.');
+  expect(stderr).toBe('');
   expect(exitCode).toBe(0);
 });
 
@@ -307,11 +307,11 @@ test('objects in project configuration', () => {
   });
 
   const {stdout, stderr, exitCode} = runJest(DIR, ['--no-watchman']);
-  expect(stderr).toContain('Test Suites: 2 passed, 2 total');
-  expect(stderr).toContain('PASS __tests__/file1.test.js');
-  expect(stderr).toContain('PASS __tests__/file2.test.js');
-  expect(stderr).toContain('Ran all test suites in 2 projects.');
-  expect(stdout).toBe('');
+  expect(stdout).toContain('Test Suites: 2 passed, 2 total');
+  expect(stdout).toContain('PASS __tests__/file1.test.js');
+  expect(stdout).toContain('PASS __tests__/file2.test.js');
+  expect(stdout).toContain('Ran all test suites in 2 projects.');
+  expect(stderr).toBe('');
   expect(exitCode).toBe(0);
 });
 
@@ -329,9 +329,9 @@ test('allows a single project', () => {
   });
 
   const {stdout, stderr, exitCode} = runJest(DIR, ['--no-watchman']);
-  expect(stderr).toContain('PASS __tests__/file1.test.js');
-  expect(stderr).toContain('Test Suites: 1 passed, 1 total');
-  expect(stdout).toBe('');
+  expect(stdout).toContain('PASS __tests__/file1.test.js');
+  expect(stdout).toContain('Test Suites: 1 passed, 1 total');
+  expect(stderr).toBe('');
   expect(exitCode).toBe(0);
 });
 
@@ -388,12 +388,12 @@ test('resolves projects and their <rootDir> properly', () => {
     'project2/project2_setup.js': 'global.project2 = true;',
   });
 
-  let stderr;
-  ({stderr} = runJest(DIR, ['--no-watchman']));
+  let stdout;
+  ({stdout} = runJest(DIR, ['--no-watchman']));
 
-  expect(stderr).toMatch('Ran all test suites in 2 projects.');
-  expect(stderr).toMatch('PASS project1/__tests__/test.test.js');
-  expect(stderr).toMatch('PASS project2/__tests__/test.test.js');
+  expect(stdout).toMatch('Ran all test suites in 2 projects.');
+  expect(stdout).toMatch('PASS project1/__tests__/test.test.js');
+  expect(stdout).toMatch('PASS project2/__tests__/test.test.js');
 
   // Use globs
   writeFiles(DIR, {
@@ -406,10 +406,10 @@ test('resolves projects and their <rootDir> properly', () => {
     }),
   });
 
-  ({stderr} = runJest(DIR, ['--no-watchman']));
-  expect(stderr).toMatch('Ran all test suites in 2 projects.');
-  expect(stderr).toMatch('PASS project1/__tests__/test.test.js');
-  expect(stderr).toMatch('PASS project2/__tests__/test.test.js');
+  ({stdout} = runJest(DIR, ['--no-watchman']));
+  expect(stdout).toMatch('Ran all test suites in 2 projects.');
+  expect(stdout).toMatch('PASS project1/__tests__/test.test.js');
+  expect(stdout).toMatch('PASS project2/__tests__/test.test.js');
 
   // Include two projects that will resolve to the same config
   writeFiles(DIR, {
@@ -427,7 +427,7 @@ test('resolves projects and their <rootDir> properly', () => {
     }),
   });
 
-  ({stderr} = runJest(DIR, ['--no-watchman']));
+  let {stderr} = runJest(DIR, ['--no-watchman']);
   expect(stderr).toMatch(
     /Whoops! Two projects resolved to the same config path/,
   );
@@ -492,7 +492,7 @@ test('Does transform files with the corresponding project transformer', () => {
     `,
   });
 
-  const {stderr} = runJest(DIR, [
+  const {stdout} = runJest(DIR, [
     '--no-watchman',
     '-i',
     '--projects',
@@ -500,9 +500,9 @@ test('Does transform files with the corresponding project transformer', () => {
     'project2',
   ]);
 
-  expect(stderr).toMatch('Ran all test suites in 2 projects.');
-  expect(stderr).toMatch('PASS project1/__tests__/project1.test.js');
-  expect(stderr).toMatch('PASS project2/__tests__/project2.test.js');
+  expect(stdout).toMatch('Ran all test suites in 2 projects.');
+  expect(stdout).toMatch('PASS project1/__tests__/project1.test.js');
+  expect(stdout).toMatch('PASS project2/__tests__/project2.test.js');
 });
 
 describe("doesn't bleed module file extensions resolution with multiple workers", () => {
@@ -543,7 +543,7 @@ describe("doesn't bleed module file extensions resolution with multiple workers"
     expect(id2).toHaveLength(32);
     expect(id1).not.toEqual(id2);
 
-    const {stderr} = runJest(DIR, [
+    const {stdout} = runJest(DIR, [
       '--no-watchman',
       '-w=2',
       '--projects',
@@ -551,9 +551,9 @@ describe("doesn't bleed module file extensions resolution with multiple workers"
       'project2',
     ]);
 
-    expect(stderr).toMatch('Ran all test suites in 2 projects.');
-    expect(stderr).toMatch('PASS project1/__tests__/project1.test.js');
-    expect(stderr).toMatch('PASS project2/__tests__/project2.test.js');
+    expect(stdout).toMatch('Ran all test suites in 2 projects.');
+    expect(stdout).toMatch('PASS project1/__tests__/project1.test.js');
+    expect(stdout).toMatch('PASS project2/__tests__/project2.test.js');
   });
 
   test('inline config files', () => {
@@ -586,48 +586,48 @@ describe("doesn't bleed module file extensions resolution with multiple workers"
     expect(id2).toHaveLength(32);
     expect(id1).not.toEqual(id2);
 
-    const {stderr} = runJest(DIR, ['--no-watchman', '-w=2']);
+    const {stdout} = runJest(DIR, ['--no-watchman', '-w=2']);
 
-    expect(stderr).toMatch('Ran all test suites in 2 projects.');
-    expect(stderr).toMatch('PASS project1/__tests__/project1.test.js');
-    expect(stderr).toMatch('PASS project2/__tests__/project2.test.js');
+    expect(stdout).toMatch('Ran all test suites in 2 projects.');
+    expect(stdout).toMatch('PASS project1/__tests__/project1.test.js');
+    expect(stdout).toMatch('PASS project2/__tests__/project2.test.js');
   });
 });
 
 describe('Babel config in individual project works in multi-project', () => {
   it('Prj-1 works individually', () => {
     const result = runJest('multi-project-babel/prj-1');
-    expect(result.stderr).toMatch('PASS ./index.test.js');
+    expect(result.stdout).toMatch('PASS ./index.test.js');
     expect(result.exitCode).toBe(0);
   });
   it('Prj-2 works individually', () => {
     const result = runJest('multi-project-babel/prj-2');
-    expect(result.stderr).toMatch('PASS ./index.test.js');
+    expect(result.stdout).toMatch('PASS ./index.test.js');
     expect(result.exitCode).toBe(0);
   });
   it('Prj-3 works individually', () => {
     const result = runJest('multi-project-babel/prj-3');
-    expect(result.stderr).toMatch('PASS src/index.test.js');
+    expect(result.stdout).toMatch('PASS src/index.test.js');
     expect(result.exitCode).toBe(0);
   });
   it('Prj-4 works individually', () => {
     const result = runJest('multi-project-babel/prj-4');
-    expect(result.stderr).toMatch('PASS src/index.test.js');
+    expect(result.stdout).toMatch('PASS src/index.test.js');
     expect(result.exitCode).toBe(0);
   });
   it('Prj-5 works individually', () => {
     const result = runJest('multi-project-babel/prj-5');
-    expect(result.stderr).toMatch('PASS src/index.test.js');
+    expect(result.stdout).toMatch('PASS src/index.test.js');
     expect(result.exitCode).toBe(0);
   });
   it('All project work when running from multiproject', () => {
     const result = runJest('multi-project-babel');
-    expect(result.stderr).toMatch('PASS prj-1/index.test.js');
-    expect(result.stderr).toMatch('PASS prj-2/index.test.js');
-    expect(result.stderr).toMatch('PASS prj-3/src/index.test.js');
-    expect(result.stderr).toMatch('PASS prj-4/src/index.test.js');
-    expect(result.stderr).toMatch('PASS prj-5/src/index.test.js');
-    expect(result.stderr).toMatch('PASS prj-3/src/index.test.js');
+    expect(result.stdout).toMatch('PASS prj-1/index.test.js');
+    expect(result.stdout).toMatch('PASS prj-2/index.test.js');
+    expect(result.stdout).toMatch('PASS prj-3/src/index.test.js');
+    expect(result.stdout).toMatch('PASS prj-4/src/index.test.js');
+    expect(result.stdout).toMatch('PASS prj-5/src/index.test.js');
+    expect(result.stdout).toMatch('PASS prj-3/src/index.test.js');
     expect(result.exitCode).toBe(0);
   });
 });
@@ -700,10 +700,10 @@ test('does not warn about global options in the root config a project resolves t
     'package.json': '{}',
   });
 
-  const {stderr, exitCode} = runJest(DIR, ['--no-watchman']);
+  const {stdout, exitCode} = runJest(DIR, ['--no-watchman']);
 
   expect(exitCode).toBe(0);
-  expect(stderr).not.toContain(
+  expect(stdout).not.toContain(
     'is not supported in an individual project configuration',
   );
 });

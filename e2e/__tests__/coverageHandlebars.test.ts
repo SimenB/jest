@@ -7,7 +7,7 @@
 
 import * as path from 'path';
 import {readFileSync} from 'graceful-fs';
-import {cleanup, runYarnInstall} from '../Utils';
+import {cleanup, extractCoverage, runYarnInstall} from '../Utils';
 import runJest from '../runJest';
 
 const dir = path.resolve(__dirname, '../coverage-handlebars');
@@ -22,7 +22,7 @@ it('code coverage for Handlebars', () => {
   const result = runJest(dir, ['--coverage', '--no-cache']);
 
   expect(result.exitCode).toBe(0);
-  expect(result.stdout).toMatchSnapshot();
+  expect(extractCoverage(result.stdout)).toMatchSnapshot();
 
   const coverageMapFile = path.join(coverageDir, 'coverage-final.json');
   const coverageMap = JSON.parse(readFileSync(coverageMapFile, 'utf8'));

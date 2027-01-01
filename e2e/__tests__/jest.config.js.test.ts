@@ -21,8 +21,8 @@ test('works with jest.config.js', () => {
     'package.json': '{}',
   });
 
-  const {stderr, exitCode} = runJest(DIR, ['-w=1', '--ci=false']);
-  const {rest, summary} = extractSummary(stderr);
+  const {stdout, exitCode} = runJest(DIR, ['-w=1', '--ci=false']);
+  const {rest, summary} = extractSummary(stdout);
   expect(exitCode).toBe(0);
   expect(rest).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
@@ -46,12 +46,11 @@ test('traverses directory tree up until it finds jest.config', () => {
     {skipPkgJsonCheck: true},
   );
 
-  // Snapshot the console.loged `process.cwd()` and make sure it stays the same
-  expect(stdout.replaceAll(/^\W+(.*)e2e/gm, '<<REPLACED>>')).toMatchSnapshot();
-
-  const {rest, summary} = extractSummary(stderr);
+  const {rest, summary} = extractSummary(stdout);
+  expect(stderr).toBe('');
   expect(exitCode).toBe(0);
-  expect(rest).toMatchSnapshot();
+  // Snapshot the console.loged `process.cwd()` and make sure it stays the same
+  expect(rest.replaceAll(/^\W+(.*)e2e/gm, '<<REPLACED>>')).toMatchSnapshot();
   expect(summary).toMatchSnapshot();
 });
 

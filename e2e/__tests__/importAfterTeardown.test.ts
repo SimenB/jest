@@ -21,9 +21,8 @@ test('prints useful error for imports after test is done w/o `waitForUnhandledRe
     nodeOptions: '--experimental-vm-modules --no-warnings',
   });
 
-  const {rest} = extractSummary(stderr);
   const normalized = replaceRepoRoot(
-    replaceJestBuildLineNumbers(replaceNodeInfo(rest)),
+    replaceJestBuildLineNumbers(replaceNodeInfo(stderr.trim())),
   );
   expect(exitCode).toBe(1);
   expect(normalized).toMatchSnapshot();
@@ -31,17 +30,17 @@ test('prints useful error for imports after test is done w/o `waitForUnhandledRe
 });
 
 test('prints useful error for imports after test is done w/ `waitForUnhandledRejections`', () => {
-  const {exitCode, stderr} = runJest(
+  const {exitCode, stdout} = runJest(
     'import-after-teardown',
     ['--waitForUnhandledRejections'],
     {nodeOptions: '--experimental-vm-modules --no-warnings'},
   );
 
-  const {rest} = extractSummary(stderr);
+  const {rest} = extractSummary(stdout);
   const normalized = replaceRepoRoot(
     replaceJestBuildLineNumbers(replaceNodeInfo(rest)),
   );
   expect(exitCode).toBe(1);
   expect(normalized).toMatchSnapshot();
-  expect(stderr).toContain('(__tests__/lateImport.test.mjs:10:');
+  expect(stdout).toContain('(__tests__/lateImport.test.mjs:10:');
 });

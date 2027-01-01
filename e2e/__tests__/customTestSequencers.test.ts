@@ -23,7 +23,7 @@ test('run prioritySequence first sync', () => {
     {},
   );
   expect(result.exitCode).toBe(0);
-  const sequence = extractSummary(result.stderr)
+  const sequence = extractSummary(result.stdout)
     .rest.replaceAll('PASS ', '')
     .split('\n');
   expect(sequence).toEqual([
@@ -48,7 +48,7 @@ test('run prioritySequence first async', () => {
     {},
   );
   expect(result.exitCode).toBe(0);
-  const sequence = extractSummary(result.stderr)
+  const sequence = extractSummary(result.stdout)
     .rest.replaceAll('PASS ', '')
     .split('\n');
   expect(sequence).toEqual([
@@ -74,7 +74,7 @@ test('run failed tests async', () => {
     {},
   );
   expect(result.exitCode).toBe(0);
-  const sequence = extractSummary(result.stderr)
+  const sequence = extractSummary(result.stdout)
     .rest.replaceAll('PASS ', '')
     .split('\n');
   expect(sequence).toEqual(['./c.test.js', './d.test.js']);
@@ -94,7 +94,7 @@ test('run tests based on even seed', () => {
     {},
   );
   expect(result.exitCode).toBe(0);
-  const sequence = extractSummary(result.stderr)
+  const sequence = extractSummary(result.stdout)
     .rest.replaceAll('PASS ', '')
     .split('\n');
   expect(sequence).toEqual([
@@ -120,7 +120,7 @@ test('run tests based on odd seed', () => {
     {},
   );
   expect(result.exitCode).toBe(0);
-  const sequence = extractSummary(result.stderr)
+  const sequence = extractSummary(result.stdout)
     .rest.replaceAll('PASS ', '')
     .split('\n');
   expect(sequence).toEqual([

@@ -7,7 +7,7 @@
 
 import * as path from 'path';
 import * as fs from 'graceful-fs';
-import {extractSummary, runYarnInstall} from '../Utils';
+import {extractCoverage, extractSummary, runYarnInstall} from '../Utils';
 import runJest from '../runJest';
 
 const DIR = path.resolve(__dirname, '../coverage-report');
@@ -27,7 +27,7 @@ test('outputs coverage report', () => {
   //  is listed with 0 % coverage.
   // - `notRequiredInTestSuite.js` is not required but it is listed
   //  with 0 % coverage.
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 
   expect(() => fs.accessSync(coverageDir, fs.constants.F_OK)).not.toThrow();
   expect(exitCode).toBe(0);
@@ -57,7 +57,7 @@ test('collects coverage only from specified file', () => {
   );
 
   // Coverage report should only have `file.js` coverage info
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('collects coverage only from multiple specified files', () => {
@@ -74,7 +74,7 @@ test('collects coverage only from multiple specified files', () => {
     {stripAnsi: true},
   );
 
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('collects coverage only from specified files avoiding dependencies', () => {
@@ -92,14 +92,14 @@ test('collects coverage only from specified files avoiding dependencies', () => 
   );
 
   // Coverage report should only have `sum.js` coverage info
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('json reporter printing with --coverage', () => {
-  const {stderr, exitCode} = runJest('json-reporter', ['--coverage'], {
+  const {stdout, exitCode} = runJest('json-reporter', ['--coverage'], {
     stripAnsi: true,
   });
-  const {summary} = extractSummary(stderr);
+  const {summary} = extractSummary(stdout);
   expect(exitCode).toBe(1);
   expect(summary).toMatchSnapshot();
 });
@@ -127,7 +127,7 @@ test('outputs coverage report when text is requested', () => {
   );
   expect(exitCode).toBe(0);
   expect(stdout).toMatch(/Stmts | . Branch/);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('outputs coverage report when text-summary is requested', () => {
@@ -138,7 +138,7 @@ test('outputs coverage report when text-summary is requested', () => {
   );
   expect(exitCode).toBe(0);
   expect(stdout).toMatch(/Coverage summary/);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('outputs coverage report when text and text-summary is requested', () => {
@@ -155,7 +155,7 @@ test('outputs coverage report when text and text-summary is requested', () => {
   expect(exitCode).toBe(0);
   expect(stdout).toMatch(/Stmts | . Branch/);
   expect(stdout).toMatch(/Coverage summary/);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('does not output coverage report when html is requested', () => {
@@ -165,8 +165,8 @@ test('does not output coverage report when html is requested', () => {
     {stripAnsi: true},
   );
   expect(exitCode).toBe(0);
-  expect(stdout).toMatch(/^$/);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toBe('');
+  expect(extractCoverage(stdout)).toMatchSnapshot();
 });
 
 test('collects coverage from duplicate files avoiding shared cache', () => {
@@ -187,7 +187,7 @@ test('collects coverage from duplicate files avoiding shared cache', () => {
 
   // Run for the second time
   const {stdout, exitCode} = runJest(DIR, args, {stripAnsi: true});
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
   expect(exitCode).toBe(0);
 });
 
@@ -197,7 +197,7 @@ test('generates coverage when using the testRegex config param ', () => {
     '--testRegex=__tests__',
     '--coverage',
   ]);
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
   expect(exitCode).toBe(0);
 });
 
@@ -211,7 +211,7 @@ test('prints coverage when using --outputFile with --json', () => {
     '--coverage',
   ]);
 
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
   expect(exitCode).toBe(0);
   fs.unlinkSync(outputFilePath);
 });
@@ -222,7 +222,7 @@ test('outputs coverage report with projects option', () => {
     stripAnsi: true,
   });
 
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
   expect(exitCode).toBe(0);
 });
 
@@ -236,6 +236,6 @@ test('outputs coverage report with projects option and v8 provider', () => {
     },
   );
 
-  expect(stdout).toMatchSnapshot();
+  expect(extractCoverage(stdout)).toMatchSnapshot();
   expect(exitCode).toBe(0);
 });
