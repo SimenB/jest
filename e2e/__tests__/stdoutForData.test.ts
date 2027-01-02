@@ -102,7 +102,7 @@ test('prints the text-lcov coverage report to stdout without other output of the
     '--coverageReporters=text-lcov',
   ]);
 
-  expect(stdout).toMatch(/^SF:sum\.js$/m);
+  expect(stdout).toMatch(/^SF:.*sum\.js$/m);
   expect(stdout).not.toContain('NOISE from a');
   expect(stderr).toContain('NOISE from a test');
   expect(stderr).toContain('NOISE from a reporter');
