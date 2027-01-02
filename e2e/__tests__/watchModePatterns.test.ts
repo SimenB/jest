@@ -110,13 +110,15 @@ test.each(['--findRelatedTests', '--runTestsByPath'])(
   flag => {
     setupFiles([{keys: ['p', 'f', 'o', 'o', '\r']}, {keys: ['q']}]);
 
-    const {exitCode, stderr} = runJest(DIR, [
+    const {exitCode, stdout} = runJest(DIR, [
       '--no-watchman',
       '--watchAll',
       flag,
       '__tests__/bar.spec.js',
     ]);
-    const [firstRun, secondRun] = extractSummaries(stderr);
+    const [firstRun, secondRun] = extractSummaries(
+      stdout.replace(getPrompt(stdout), ''),
+    );
 
     expect(firstRun.rest).not.toContain('foo.spec.js');
     expect(secondRun.rest).not.toContain('bar.spec.js');
@@ -143,13 +145,13 @@ test.each(['--findRelatedTests', '--runTestsByPath'])(
       `,
     });
 
-    const {exitCode, stderr} = runJest(DIR, [
+    const {exitCode, stdout} = runJest(DIR, [
       '--no-watchman',
       '--watchAll',
       flag,
       '__tests__/bar.spec.js',
     ]);
-    const [firstRun, secondRun] = extractSummaries(stderr);
+    const [firstRun, secondRun] = extractSummaries(stdout);
 
     expect(firstRun.rest).not.toContain('foo.spec.js');
     expect(secondRun.rest).not.toContain('bar.spec.js');
@@ -170,7 +172,7 @@ test.each([
       '__tests__/bar.spec.js': `test('fails', () => { ${assertion}; });`,
     });
 
-    const {stderr} = runJest(DIR, [
+    const {stdout} = runJest(DIR, [
       '--ci',
       '--no-watchman',
       '--watchAll',
@@ -178,7 +180,7 @@ test.each([
       '__tests__/bar.spec.js',
       '__tests__/[id].spec.js',
     ]);
-    const [firstRun, secondRun, thirdRun] = extractSummaries(stderr);
+    const [firstRun, secondRun, thirdRun] = extractSummaries(stdout);
 
     expect(firstRun.summary).toContain('Test Suites: 2 failed, 2 total');
     expect(secondRun.summary).toContain('Test Suites: 1 failed, 1 total');

@@ -296,7 +296,11 @@ const sortTests = (stdout: string) =>
   stdout
     .split('\n')
     .reduce<Array<Array<string>>>((tests, line) => {
-      if (['RUNS', 'PASS', 'FAIL'].includes(line.slice(0, 4))) {
+      if (
+        // In watch mode, prompts can come before the first test file.
+        tests.length === 0 ||
+        ['RUNS', 'PASS', 'FAIL'].includes(line.slice(0, 4))
+      ) {
         tests.push([line]);
       } else {
         tests.at(-1)!.push(line);

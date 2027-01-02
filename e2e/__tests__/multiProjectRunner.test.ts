@@ -349,9 +349,9 @@ test('runs a project that is a linked directory', () => {
     'junction',
   );
 
-  const {exitCode, stderr} = runJest(path.join(DIR, 'root'), ['--no-watchman']);
+  const {exitCode, stdout} = runJest(path.join(DIR, 'root'), ['--no-watchman']);
 
-  expect(stderr).toMatch('PASS LINKED');
+  expect(stdout).toMatch('PASS LINKED');
   expect(exitCode).toBe(0);
 });
 
