@@ -37,6 +37,10 @@ function stackIsFromUser(stack: string) {
   return false;
 }
 
+// The first frame of a stack is always printed, even if it is from Jest.
+const TIMER_WRAPPER_FRAME =
+  /\n +at set(?:Interval|Timeout) \(.*[/\\]jest-environment-node[/\\]build[/\\].*\)/;
+
 const alwaysActive = () => true;
 
 const asyncSleep = promisify(setTimeout);
@@ -102,6 +106,7 @@ export default function collectHandles(): HandleCollectionResult {
         return;
       }
       const error = new ErrorWithStack(type, initHook, 100);
+      error.stack = error.stack?.replace(TIMER_WRAPPER_FRAME, '');
       let fromUser = stackIsFromUser(error.stack || '');
 
       // If the async resource was not directly created by user code, but was

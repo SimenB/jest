@@ -7,6 +7,7 @@
 
 import nativeModule from 'node:module';
 import * as path from 'node:path';
+import timers from 'node:timers';
 import {URL, fileURLToPath} from 'node:url';
 import type {JestEnvironment} from '@jest/environment';
 import Resolver from 'jest-resolve';
@@ -22,6 +23,9 @@ import {type InitialModule, createInitialModule} from './moduleTypes';
 // matches the scheme case-insensitively and normalizes missing slashes and a
 // `localhost` authority away.
 const fileUrlSchemeRegex = /^file:/i;
+
+// Set by `jest-environment-node`, which wraps the timer functions.
+const TIMERS_MODULE = Symbol.for('$$jest-timers-module');
 
 export const JEST_RESOLVE_OUTSIDE_VM_OPTION = Symbol.for(
   'jest-resolve-outside-vm-option',
@@ -239,9 +243,19 @@ export class CoreModuleProvider {
       return this.getMockedModuleClass();
     }
 
-    const coreModule = require(moduleName);
+    const coreModule =
+      moduleWithoutNodePrefix === 'timers'
+        ? this.getTimersModule()
+        : require(moduleName);
     protectProperties(coreModule);
     return coreModule;
+  }
+
+  private getTimersModule(): typeof timers {
+    const environment: JestEnvironment & {
+      [TIMERS_MODULE]?: typeof timers;
+    } = this.environment;
+    return environment[TIMERS_MODULE] ?? timers;
   }
 
   private getMockedModuleClass(): typeof nativeModule.Module {

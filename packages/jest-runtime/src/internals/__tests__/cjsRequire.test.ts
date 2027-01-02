@@ -304,11 +304,13 @@ function makeProvider(
     normalizeCoreModuleSpecifier?: (name: string) => string | false;
     process?: unknown;
     requireBuilder?: RequireBuilder;
+    timersModule?: unknown;
   } = {},
 ) {
   const requireBuilder = overrides.requireBuilder ?? makeBuilder();
   const provider = new CoreModuleProvider({
     environment: {
+      [Symbol.for('$$jest-timers-module')]: overrides.timersModule,
       global: {process: overrides.process ?? {pid: 1}},
     } as unknown as JestEnvironment,
     requireBuilder,
@@ -329,6 +331,22 @@ describe('CoreModuleProvider', () => {
       process: fakeProcess,
     });
     expect(provider.require('node:process')).toBe(fakeProcess);
+  });
+
+  test('returns the `timers` module of the environment', () => {
+    const timersModule = {};
+    const {provider} = makeProvider({
+      normalizeCoreModuleSpecifier: () => 'timers',
+      timersModule,
+    });
+    expect(provider.require('node:timers')).toBe(timersModule);
+  });
+
+  test('returns the Node.js `timers` module if the environment has none', () => {
+    const {provider} = makeProvider({
+      normalizeCoreModuleSpecifier: () => 'timers',
+    });
+    expect(provider.require('node:timers')).toBe(require('timers'));
   });
 
   test('returns the mocked Module class for "module"', () => {

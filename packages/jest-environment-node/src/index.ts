@@ -5,6 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import timers from 'node:timers';
+import * as timersPromises from 'node:timers/promises';
+import {promisify} from 'node:util';
 import {type Context, constants, createContext, runInContext} from 'node:vm';
 import type {
   EnvironmentContext,
@@ -41,6 +44,9 @@ const denyList = new Set([
   // if env is loaded within a jest test
   'jest-symbol-do-not-touch',
 ]);
+
+// `jest-runtime` returns this property of the environment for `node:timers`.
+const TIMERS_MODULE = Symbol.for('$$jest-timers-module');
 
 type GlobalProperties = Array<keyof typeof globalThis>;
 
@@ -118,10 +124,15 @@ export default class NodeEnvironment implements JestEnvironment<Timer> {
   customExportConditions = ['node', 'node-addons'];
   private readonly _configuredExportConditions?: Array<string>;
   private _globalsCleaner: GlobalsCleaner | null;
+  private readonly _timerTracker = new TimerTracker();
 
   // while `context` is unused, it should always be passed
   constructor(config: JestEnvironmentConfig, _context: EnvironmentContext) {
     const {projectConfig} = config;
+
+    Object.defineProperty(this, TIMERS_MODULE, {
+      value: this._timerTracker.timersModule,
+    });
 
     const globalsCleanupMode = initializeGarbageCollectionUtils(
       globalThis,
@@ -219,6 +230,8 @@ export default class NodeEnvironment implements JestEnvironment<Timer> {
     // every object created by a test would inherit that protection.
     protectProperties(global, [], 0);
     global.global = global;
+    global.setInterval = this._timerTracker.setInterval;
+    global.setTimeout = this._timerTracker.setTimeout;
     global.Buffer = Buffer;
     global.ArrayBuffer = ArrayBuffer;
     // TextEncoder (global or via 'util') references a Uint8Array constructor
@@ -287,6 +300,7 @@ export default class NodeEnvironment implements JestEnvironment<Timer> {
     this.context = null;
     this.fakeTimers = null;
     this.fakeTimersModern = null;
+    this._timerTracker.clearUnrefTimers();
     this._globalsCleaner?.clear();
     this._globalsCleaner = null;
   }
@@ -301,6 +315,94 @@ export default class NodeEnvironment implements JestEnvironment<Timer> {
 }
 
 export const TestEnvironment = NodeEnvironment;
+
+/**
+ * Provides the timer functions of the sandbox, and clears `unref()`-ed timers at
+ * environment teardown, as their callbacks keep the test file in memory.
+ */
+class TimerTracker {
+  // Node holds on to active timers, so only finished ones can be collected.
+  private readonly unrefTimers = new Set<WeakRef<NodeJS.Timeout>>();
+  private pruneAtSize = 1000;
+
+  readonly setInterval = <Arguments extends Array<any>>(
+    callback: (...args: Arguments) => void,
+    delay?: number,
+    ...args: Arguments
+  ): NodeJS.Timeout => this.track(timers.setInterval(callback, delay, ...args));
+
+  readonly setTimeout: typeof timers.setTimeout;
+
+  readonly timersModule: typeof timers;
+
+  private readonly unrefDescriptor: PropertyDescriptor;
+
+  constructor() {
+    const add = this.add.bind(this);
+    this.unrefDescriptor = {
+      configurable: true,
+      value: function unref(this: NodeJS.Timeout) {
+        if (this.hasRef()) {
+          add(this);
+        }
+        return Object.getPrototypeOf(this).unref.call(this);
+      },
+      writable: true,
+    };
+
+    const setTimeout = <Arguments extends Array<any>>(
+      callback: (...args: Arguments) => void,
+      delay?: number,
+      ...args: Arguments
+    ): NodeJS.Timeout =>
+      this.track(timers.setTimeout(callback, delay, ...args));
+
+    this.setTimeout = Object.assign(setTimeout, {
+      [promisify.custom]: timersPromises.setTimeout,
+    }) as unknown as typeof timers.setTimeout;
+
+    this.timersModule = {
+      ...timers,
+      setInterval: this.setInterval,
+      setTimeout: this.setTimeout,
+    };
+  }
+
+  /**
+   * Other timers stay active, as Jest reports them as open handles, and reports
+   * code that they run after the tests are done.
+   */
+  clearUnrefTimers(): void {
+    for (const reference of this.unrefTimers) {
+      const timer = reference.deref();
+      if (timer && !timer.hasRef()) {
+        timers.clearTimeout(timer);
+      }
+    }
+    this.unrefTimers.clear();
+  }
+
+  private track(timer: NodeJS.Timeout): NodeJS.Timeout {
+    // Not enumerable, so that matchers and snapshots don't see it.
+    return Object.defineProperty(timer, 'unref', this.unrefDescriptor);
+  }
+
+  private add(timer: NodeJS.Timeout): void {
+    this.unrefTimers.add(new WeakRef(timer));
+    if (this.unrefTimers.size >= this.pruneAtSize) {
+      this.prune();
+    }
+  }
+
+  private prune(): void {
+    for (const reference of this.unrefTimers) {
+      if (!reference.deref()) {
+        this.unrefTimers.delete(reference);
+      }
+    }
+    this.pruneAtSize = Math.max(1000, this.unrefTimers.size * 2);
+  }
+}
 
 /**
  * Finds the values that a test file put on the global object, and deletes their

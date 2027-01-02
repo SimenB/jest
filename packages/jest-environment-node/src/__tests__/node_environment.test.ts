@@ -5,6 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import {setTimeout as sleep} from 'timers/promises';
+import {promisify} from 'util';
 import {runInContext} from 'vm';
 import type {EnvironmentContext} from '@jest/environment';
 import {makeGlobalConfig, makeProjectConfig} from '@jest/test-utils';
@@ -99,6 +101,67 @@ describe('NodeEnvironment', () => {
 
   test('TextEncoder references the same global Uint8Array constructor', () => {
     expect(new TextEncoder().encode('abc')).toBeInstanceOf(Uint8Array);
+  });
+});
+
+describe('timers', () => {
+  const makeEnvironment = () =>
+    new NodeEnvironment(
+      {globalConfig: makeGlobalConfig(), projectConfig: makeProjectConfig()},
+      context,
+    );
+
+  it.each(['setInterval', 'setTimeout'] as const)(
+    'stops an unref()-ed `%s` at teardown',
+    async name => {
+      const env = makeEnvironment();
+      const callback = jest.fn();
+      env.global[name](callback, 5).unref();
+
+      await env.teardown();
+      await sleep(30);
+
+      expect(callback).not.toHaveBeenCalled();
+    },
+  );
+
+  it('keeps a timer that keeps the process running at teardown', async () => {
+    const env = makeEnvironment();
+    const callback = jest.fn();
+    env.global.setTimeout(callback, 5);
+
+    await env.teardown();
+    await sleep(30);
+
+    expect(callback).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes the arguments to the callback', async () => {
+    const env = makeEnvironment();
+
+    const args = await new Promise(resolve => {
+      env.global.setTimeout((...args) => resolve(args), 0, 'a', 'b');
+    });
+
+    expect(args).toEqual(['a', 'b']);
+  });
+
+  it('provides a `timers` module with the global timer functions', () => {
+    const env = makeEnvironment();
+    const {setInterval, setTimeout} = env.global;
+
+    expect(env).toHaveProperty(
+      [Symbol.for('$$jest-timers-module')],
+      expect.objectContaining({setInterval, setTimeout}),
+    );
+  });
+
+  it('supports `util.promisify(setTimeout)`', async () => {
+    const env = makeEnvironment();
+
+    await expect(promisify(env.global.setTimeout)(0, 'value')).resolves.toBe(
+      'value',
+    );
   });
 });
 

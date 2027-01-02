@@ -23,6 +23,8 @@ Key members every environment must provide:
 
 **`globalsCleanup`**: `testEnvironmentOptions.globalsCleanup: 'on' | 'soft' | 'off'`. `'on'` deletes the properties of tracked globals at teardown, `'soft'` (default) instead wraps them in accessors that emit a `JEST-01` deprecation warning, but leaves arrays as they are, `'off'` disables cleanup. Each environment uses its own mode, so test files with different modes can run in the same worker. `Symbol.for('$$jest-deletion-mode')` on the worker's `globalThis` only holds the mode of the last environment that was created.
 
+**`TimerTracker`**: Provides `setTimeout` and `setInterval` for the sandbox globals and, through `Symbol.for('$$jest-timers-module')` on the environment, which `jest-runtime` reads, for `node:timers`. It clears active timers that are `unref()`-ed at teardown. Timers that keep the process running stay active: `--detectOpenHandles` and the "Cannot log after tests are done" error depend on them. `process.getBuiltinModule('timers')` returns the module from Node.js, so its timers aren't tracked.
+
 **Storage globals** (`localStorage`/`sessionStorage`): Installed as passthrough getters on Node 25+ to avoid warnings and keep `GlobalsCleaner` away from them.
 
 ## `jest-environment-jsdom` specifics

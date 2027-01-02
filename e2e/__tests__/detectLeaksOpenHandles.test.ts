@@ -36,3 +36,29 @@ test('a server left open by a test does not retain the environment', () => {
   expect(stderr).toMatch(/PASS\s__tests__\/a.test.js/);
   expect(exitCode).toBe(0);
 });
+
+test.each([
+  ['the global object', ''],
+  ['`node:timers`', "const {setInterval} = require('node:timers');"],
+])(
+  'an interval from %s that a module leaves running does not retain the environment',
+  (_, importTimers) => {
+    writeFiles(DIR, {
+      '__tests__/a.test.js': `
+      require('../startsInterval');
+
+      test('loads the module', () => {});
+    `,
+      'package.json': JSON.stringify({jest: {testEnvironment: 'node'}}),
+      'startsInterval.js': `
+      ${importTimers}
+      setInterval(() => {}, 60_000).unref();
+    `,
+    });
+
+    const {exitCode, stderr} = runJest(DIR, ['--detect-leaks', '--runInBand']);
+
+    expect(stderr).toMatch(/PASS\s__tests__\/a.test.js/);
+    expect(exitCode).toBe(0);
+  },
+);
